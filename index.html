@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JW Congregation Group Service Reports</title>
+
+  <!-- Google Fonts for Telugu, Hindi, and Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js for clean dashboard charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- jsPDF & AutoTable for A4 PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    :root {
+      --font-sans: 'Inter', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      font-family: var(--font-sans);
+      background-color: #f4f6f9;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+    }
+    .lang-te { font-family: 'Noto Sans Telugu', 'Inter', sans-serif; }
+    .lang-hi { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+    .lang-en { font-family: 'Inter', 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif; }
+
+    /* Smooth transitions */
+    .tab-fade { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hide scrollbars cleanly on horizontal pill bars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* A4 Preview styling */
+    .a4-page {
+      background: white;
+      width: 100%;
+      max-width: 794px;
+      min-height: 1122px;
+      margin: 0 auto 1.5rem auto;
+      padding: 2rem;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+      border-radius: 6px;
+      color: #0f172a;
+    }
+
+    /* Print Styles */
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white;
+        padding: 0;
+        margin: 0;
+      }
+      .no-print { display: none !important; }
+      .a4-page {
+        box-shadow: none;
+        border-radius: 0;
+        margin: 0;
+        padding: 15mm;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body class="lang-te min-h-screen flex flex-col">
+
+  <!-- ==================== PIN LOCK SCREEN ==================== -->
+  <div id="pin-lock-screen" class="fixed inset-0 z-50 bg-slate-900 text-white hidden flex-col items-center justify-center p-6">
+    <div class="w-full max-w-sm bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-2xl text-center">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center">
+        <svg class="w-7 h-7 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+      </div>
+      <h1 class="text-lg font-bold tracking-tight mb-1" id="lock-title">JW Congregation Group Service Reports</h1>
+      <p class="text-sm text-slate-300 mb-5" data-i18n="enter_pin_prompt"></p>
+
+      <div id="pin-entry-view">
+        <input id="lock-pin-input" type="password" inputmode="numeric" maxlength="4"
+          class="w-full text-center text-2xl tracking-[0.6em] font-bold py-3 px-4 rounded-xl bg-slate-900 border border-slate-600 focus:border-indigo-400 focus:outline-none mb-3"
+          placeholder="â¢â¢â¢â¢" />
+        <p id="lock-error-msg" class="text-xs text-rose-400 min-h-[1.25rem] mb-3"></p>
+        <button id="unlock-btn" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-semibold transition mb-3" data-i18n="unlock_btn"></button>
+        <button id="forgot-pin-link" class="text-xs text-indigo-300 hover:text-indigo-200 underline" data-i18n="forgot_pin_recovery"></button>
+      </div>
+
+      <div id="recovery-entry-view" class="hidden">
+        <p class="text-xs text-slate-300 mb-3" data-i18n="enter_recovery_prompt"></p>
+        <input id="recovery-code-input" type="text"
+          class="w-full text-center text-base uppercase tracking-widest font-semibold py-3 px-4 rounded-xl bg-slate-900 border border-slate-600 focus:border-indigo-400 focus:outline-none mb-3"
+          placeholder="XXXX-XXXX" />
+        <p id="recovery-error-msg" class="text-xs text-rose-400 min-h-[1.25rem] mb-3"></p>
+        <button id="verify-recovery-btn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold transition mb-3" data-i18n="reset_pin_btn"></button>
+        <button id="back-to-pin-link" class="text-xs text-slate-300 hover:text-white underline" data-i18n="back_btn"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIRST-TIME REMINDER MODAL ==================== -->
+  <div id="first-time-modal" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 tab-fade">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900" data-i18n="reminder_modal_title"></h2>
+      </div>
+      <ol class="space-y-3 text-sm text-slate-700 list-decimal pl-5 leading-relaxed mb-6">
+        <li data-i18n="reminder_1"></li>
+        <li data-i18n="reminder_2"></li>
+        <li data-i18n="reminder_3"></li>
+        <li data-i18n="reminder_4"></li>
+      </ol>
+      <button id="first-time-ok-btn" class="w-full py-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-semibold transition" data-i18n="ok_btn"></button>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST / MESSAGE BOX ==================== -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700"></div>
+
+  <!-- ==================== MAIN SHELL ==================== -->
+  <div id="app-shell" class="flex-1 flex flex-col md:flex-row min-h-screen">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex md:flex-col md:w-64 bg-slate-900 text-slate-100 p-4 shrink-0 sticky top-0 h-screen">
+      <div class="px-2 py-3 mb-4 border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm font-bold leading-tight text-white">JW Congregation Group Service Reports</h1>
+          </div>
+        </div>
+      </div>
+
+      <nav class="space-y-1.5 flex-1">
+        <button data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span data-i18n="nav_dashboard"></span>
+        </button>
+        <button data-nav="publishers" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span data-i18n="nav_publishers"></span>
+        </button>
+        <button data-nav="report" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          <span data-i18n="nav_report"></span>
+        </button>
+        <button data-nav="history" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span data-i18n="nav_history"></span>
+        </button>
+        <button data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span data-i18n="nav_settings"></span>
+        </button>
+      </nav>
+
+      <div class="pt-4 border-t border-slate-800 text-xs text-slate-400">
+        <div class="flex items-center justify-between mb-1">
+          <span data-i18n="active_month_label"></span>
+        </div>
+        <div id="sidebar-active-month" class="text-sm font-semibold text-indigo-300"></div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Mobile Header -->
+      <header class="md:hidden bg-slate-900 text-white px-4 py-3 sticky top-0 z-20 flex items-center justify-between shadow-sm">
+        <div class="min-w-0">
+          <h1 class="text-sm font-bold truncate">JW Congregation Group Service Reports</h1>
+        </div>
+        <span id="mobile-active-month" class="text-xs font-medium bg-indigo-600/30 border border-indigo-400/40 text-indigo-200 px-2.5 py-1 rounded-full shrink-0 ml-2"></span>
+      </header>
+
+      <!-- Scrollable View Container -->
+      <main class="flex-1 p-4 md:p-6 pb-24 md:pb-8 max-w-6xl w-full mx-auto">
+
+        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <section id="view-dashboard" class="tab-fade space-y-5">
+          <!-- Congregation & Group Prominent Header -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div class="space-y-1">
+                <div class="text-lg sm:text-xl font-bold text-slate-900">
+                  <span class="text-indigo-700" data-i18n="congregation_label"></span>:
+                  <span id="dash-cong-name" class="font-bold"></span>
+                </div>
+                <div class="text-base sm:text-lg font-semibold text-slate-800">
+                  <span class="text-indigo-700" data-i18n="group_label"></span>:
+                  <span id="dash-group-name"></span>
+                </div>
+                <!-- Overseer and Servant names SMALL only -->
+                <div id="dash-small-roles" class="text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-0.5 pt-1"></div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <label class="text-xs text-slate-500 sr-only" data-i18n="month_year_label"></label>
+                <input id="active-month-picker" type="month" class="text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Dismissible 5th-of-month reminder -->
+          <div id="fifth-reminder-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-sm font-medium">
+              <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span data-i18n="fifth_reminder"></span>
+            </div>
+            <button id="dismiss-fifth-btn" class="text-amber-700 hover:bg-amber-100 rounded-lg p-1.5 shrink-0" aria-label="Close">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <!-- Secretary Notification Banner -->
+          <div id="secretary-prompt-banner" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-sm font-semibold text-indigo-950">
+              <svg class="w-5 h-5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+              <span data-i18n="secretary_submitted_q"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="sec-yes-btn" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition" data-i18n="yes_label"></button>
+              <button id="sec-no-btn" class="px-4 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-sm font-semibold transition" data-i18n="no_label"></button>
+              <button id="dismiss-sec-btn" class="text-indigo-700 hover:bg-indigo-100 rounded-lg p-1.5" aria-label="Close">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- ONLY ONE Dashboard Share Button -->
+          <div>
+            <button id="dashboard-share-btn" class="w-full py-3.5 px-5 rounded-2xl bg-indigo-700 hover:bg-indigo-800 text-white font-semibold shadow-sm transition flex items-center justify-center gap-2.5 text-sm sm:text-base">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+              <span id="dashboard-share-text"></span>
+            </button>
+          </div>
+
+          <!-- Statistics Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-slate-500 font-medium" data-i18n="stat_total_publishers"></div>
+              <div id="stat-total-pub" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-emerald-600 font-medium" data-i18n="stat_submitted"></div>
+              <div id="stat-submitted" class="text-2xl font-bold text-emerald-700 mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-amber-600 font-medium" data-i18n="stat_pending"></div>
+              <div id="stat-pending" class="text-2xl font-bold text-amber-700 mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-indigo-600 font-medium" data-i18n="stat_part_yes"></div>
+              <div id="stat-part-yes" class="text-2xl font-bold text-indigo-700 mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-slate-500 font-medium" data-i18n="stat_part_no"></div>
+              <div id="stat-part-no" class="text-2xl font-bold text-slate-700 mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-sky-600 font-medium" data-i18n="stat_aux_pioneers"></div>
+              <div id="stat-aux" class="text-2xl font-bold text-sky-700 mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-purple-600 font-medium" data-i18n="stat_reg_pioneers"></div>
+              <div id="stat-reg" class="text-2xl font-bold text-purple-700 mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-slate-500 font-medium" data-i18n="stat_total_hours"></div>
+              <div id="stat-hours" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-slate-500 font-medium" data-i18n="stat_total_studies"></div>
+              <div id="stat-studies" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-rose-600 font-medium" data-i18n="stat_inactive"></div>
+              <div id="stat-inactive" class="text-2xl font-bold text-rose-700 mt-1">0</div>
+            </div>
+          </div>
+
+          <!-- Simple Charts -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <h3 class="text-sm font-semibold text-slate-800 mb-3" data-i18n="chart_submission_title"></h3>
+              <div class="h-56 relative">
+                <canvas id="chart-submission"></canvas>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <h3 class="text-sm font-semibold text-slate-800 mb-3" data-i18n="chart_participation_title"></h3>
+              <div class="h-56 relative">
+                <canvas id="chart-participation"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: PUBLISHERS ==================== -->
+        <section id="view-publishers" class="hidden tab-fade space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <h2 class="text-xl font-bold text-slate-900" data-i18n="nav_publishers"></h2>
+            <button id="open-add-pub-btn" class="px-4 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span data-i18n="add_publisher_btn"></span>
+            </button>
+          </div>
+
+          <!-- Filter Tabs -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button data-pubfilter="all" class="pub-filter-btn px-4 py-2 rounded-xl text-sm font-semibold shrink-0 transition" id="pf-all"></button>
+            <button data-pubfilter="pending" class="pub-filter-btn px-4 py-2 rounded-xl text-sm font-semibold shrink-0 transition" id="pf-pending"></button>
+            <button data-pubfilter="participated" class="pub-filter-btn px-4 py-2 rounded-xl text-sm font-semibold shrink-0 transition" id="pf-participated"></button>
+            <button data-pubfilter="inactive" class="pub-filter-btn px-4 py-2 rounded-xl text-sm font-semibold shrink-0 transition" id="pf-inactive"></button>
+          </div>
+
+          <!-- Search -->
+          <div>
+            <input id="pub-search-input" type="text" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500" data-i18n-placeholder="search_publisher_placeholder" />
+          </div>
+
+          <!-- Publisher List -->
+          <div id="publishers-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ==================== VIEW 3: MONTHLY REPORT FORM ==================== -->
+        <section id="view-report" class="hidden tab-fade max-w-2xl mx-auto">
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+            <h2 class="text-xl font-bold text-slate-900 mb-1" data-i18n="report_form_title"></h2>
+            <p class="text-xs text-slate-500 mb-5" id="report-form-subtitle"></p>
+
+            <form id="monthly-report-form" class="space-y-4">
+              <input type="hidden" id="rf-edit-id" />
+
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1" data-i18n="publisher_name_label"></label>
+                <select id="rf-publisher" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500"></select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1" data-i18n="month_year_label"></label>
+                <input id="rf-month" type="month" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-1" data-i18n="participated_label"></label>
+                  <select id="rf-participated" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                    <option value="YES" data-i18n="yes_label"></option>
+                    <option value="NO" data-i18n="no_label"></option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-1" data-i18n="aux_pioneer_label"></label>
+                  <select id="rf-aux" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                    <option value="NO" data-i18n="no_label"></option>
+                    <option value="YES" data-i18n="yes_label"></option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-1" data-i18n="reg_pioneer_label"></label>
+                  <select id="rf-reg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                    <option value="NO" data-i18n="no_label"></option>
+                    <option value="YES" data-i18n="yes_label"></option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-1" data-i18n="hours_label"></label>
+                  <input id="rf-hours" type="number" min="0" step="0.5" placeholder="0" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-1" data-i18n="bible_studies_label"></label>
+                  <input id="rf-studies" type="number" min="0" step="1" placeholder="0" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1" data-i18n="remarks_label"></label>
+                <textarea id="rf-remarks" rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" data-i18n-placeholder="remarks_placeholder"></textarea>
+              </div>
+
+              <div class="flex gap-3 pt-2">
+                <button type="submit" class="flex-1 py-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-semibold transition" data-i18n="save_report_btn"></button>
+                <button type="button" id="rf-reset-btn" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition" data-i18n="clear_btn"></button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: HISTORY ==================== -->
+        <section id="view-history" class="hidden tab-fade space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <h2 class="text-xl font-bold text-slate-900" data-i18n="nav_history"></h2>
+            <div class="flex items-center gap-2">
+              <input id="history-month-filter" type="month" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500" />
+              <button id="history-all-months-btn" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-xs font-semibold text-slate-800" data-i18n="all_months_btn"></button>
+            </div>
+          </div>
+
+          <input id="history-search-input" type="text" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500" data-i18n-placeholder="search_history_placeholder" />
+
+          <!-- Consolidated Summary Card -->
+          <div id="consolidated-summary-card" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-800 mb-3" data-i18n="consolidated_summary_title"></h3>
+            <div id="consolidated-summary-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm"></div>
+          </div>
+
+          <div id="history-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ==================== VIEW 5: SETTINGS & SUMMARY/SHARE ==================== -->
+        <section id="view-settings" class="hidden tab-fade space-y-5">
+          <h2 class="text-xl font-bold text-slate-900" data-i18n="nav_settings"></h2>
+
+          <!-- Language Selection -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-3" data-i18n="language_section_title"></h3>
+            <div class="grid grid-cols-3 gap-2">
+              <button data-lang="te" class="lang-btn py-2.5 px-3 rounded-xl border text-sm font-semibold transition">à°¤à±à°²à±à°à±</button>
+              <button data-lang="hi" class="lang-btn py-2.5 px-3 rounded-xl border text-sm font-semibold transition">à¤¹à¤¿à¤¨à¥à¤¦à¥</button>
+              <button data-lang="en" class="lang-btn py-2.5 px-3 rounded-xl border text-sm font-semibold transition">English</button>
+            </div>
+          </div>
+
+          <!-- Congregation & Group Details -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-4" data-i18n="group_settings_title"></h3>
+            <form id="settings-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="congregation_label"></label>
+                <input id="set-cong-name" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="group_label"></label>
+                <input id="set-group-name" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="overseer_label"></label>
+                <input id="set-overseer-name" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="servant_label"></label>
+                <input id="set-servant-name" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="secretary_name_label"></label>
+                <input id="set-sec-name" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="secretary_wa_label"></label>
+                <input id="set-sec-wa" type="tel" placeholder="919876543210" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div class="sm:col-span-2 flex flex-wrap gap-3 pt-1">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold transition" data-i18n="save_settings_btn"></button>
+                <button type="button" id="view-reminder-again-btn" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition" data-i18n="view_reminder_again_btn"></button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Monthly Summary & Sharing / PDFs -->
+          <div id="share-summary-section" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <h3 class="text-base font-bold text-slate-900" data-i18n="share_section_title"></h3>
+              <input id="share-month-picker" type="month" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:border-indigo-500" />
+            </div>
+
+            <!-- Automatic Summary Box -->
+            <div id="summary-preview-box" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm space-y-1.5"></div>
+
+            <!-- Share Actions: WhatsApp, Text, PDF only -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <button id="share-detailed-wa-btn" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition" data-i18n="share_detailed_pdf_btn"></button>
+              <button id="share-summary-wa-btn" class="py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition" data-i18n="share_summary_pdf_btn"></button>
+              <button id="share-summary-text-btn" class="py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition" data-i18n="share_text_wa_btn"></button>
+              <button id="download-detailed-pdf-btn" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition" data-i18n="download_detailed_pdf_btn"></button>
+              <button id="view-pdf-copy-btn" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-sm font-semibold transition" data-i18n="view_pdf_copy_btn"></button>
+              <button id="print-view-btn" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-sm font-semibold transition" data-i18n="print_view_btn"></button>
+            </div>
+          </div>
+
+          <!-- Share This App Section -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+            <h3 class="text-base font-bold text-slate-900" data-i18n="share_this_app_title"></h3>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="app-public-link" type="text" readonly class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-700" />
+              <button id="copy-app-link-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition" data-i18n="copy_link_btn"></button>
+              <button id="share-app-wa-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition" data-i18n="share_btn"></button>
+            </div>
+          </div>
+
+          <!-- Backup & Export/Import -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+            <h3 class="text-base font-bold text-slate-900" data-i18n="backup_section_title"></h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <button id="export-json-btn" class="py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-sm font-semibold transition border border-indigo-200" data-i18n="export_json_btn"></button>
+              <label class="py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-sm font-semibold transition border border-indigo-200 text-center cursor-pointer">
+                <span data-i18n="import_json_btn"></span>
+                <input id="import-json-input" type="file" accept=".json" class="hidden" />
+              </label>
+              <button id="export-csv-btn" class="py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-sm font-semibold transition border border-emerald-200" data-i18n="export_csv_btn"></button>
+              <label class="py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-sm font-semibold transition border border-emerald-200 text-center cursor-pointer">
+                <span data-i18n="import_csv_btn"></span>
+                <input id="import-csv-input" type="file" accept=".csv" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Confidentiality & Security -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+            <h3 class="text-base font-bold text-slate-900" data-i18n="security_section_title"></h3>
+            <p class="text-sm text-slate-600 leading-relaxed" data-i18n="security_desc"></p>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <span id="pin-status-badge" class="text-xs font-semibold px-3 py-1.5 rounded-full"></span>
+              <button id="set-pin-btn" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold transition" data-i18n="set_pin_btn"></button>
+              <button id="remove-pin-btn" class="hidden px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition" data-i18n="remove_pin_btn"></button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex justify-around py-1.5 px-1 shadow-lg">
+    <button data-nav="dashboard" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-medium">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span data-i18n="nav_dashboard"></span>
+    </button>
+    <button data-nav="publishers" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-medium">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <span data-i18n="nav_publishers"></span>
+    </button>
+    <button data-nav="report" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-medium">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+      <span data-i18n="nav_report"></span>
+    </button>
+    <button data-nav="history" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-medium">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span data-i18n="nav_history"></span>
+    </button>
+    <button data-nav="settings" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-medium">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <span data-i18n="nav_settings"></span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add / Edit Publisher Modal -->
+  <div id="pub-modal" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <h3 id="pub-modal-title" class="text-lg font-bold text-slate-900 mb-4"></h3>
+      <form id="pub-form" class="space-y-3">
+        <input type="hidden" id="pub-edit-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="publisher_name_label"></label>
+          <input id="pub-name-input" type="text" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="phone_optional_label"></label>
+          <input id="pub-phone-input" type="tel" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold" data-i18n="save_btn"></button>
+          <button type="button" id="close-pub-modal-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold" data-i18n="cancel_btn"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Publisher Individual History Modal -->
+  <div id="pub-history-modal" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="pub-hist-name" class="text-lg font-bold text-slate-900"></h3>
+        <button id="close-pub-hist-btn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="pub-hist-list" class="overflow-y-auto space-y-2 flex-1 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Set PIN Modal -->
+  <div id="set-pin-modal" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900 mb-3" data-i18n="set_pin_btn"></h3>
+      <div id="set-pin-step-1" class="space-y-3">
+        <p class="text-xs text-slate-600" data-i18n="pin_4_digit_hint"></p>
+        <input id="new-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="â¢â¢â¢â¢"
+          class="w-full text-center text-2xl tracking-[0.5em] font-bold bg-slate-50 border border-slate-300 rounded-xl py-3 px-4 focus:outline-none focus:border-indigo-500" />
+        <input id="confirm-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="â¢â¢â¢â¢"
+          class="w-full text-center text-2xl tracking-[0.5em] font-bold bg-slate-50 border border-slate-300 rounded-xl py-3 px-4 focus:outline-none focus:border-indigo-500" />
+        <p id="set-pin-error" class="text-xs text-rose-600 min-h-[1rem]"></p>
+        <div class="flex gap-2">
+          <button id="save-new-pin-btn" class="flex-1 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold" data-i18n="save_btn"></button>
+          <button id="cancel-set-pin-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold" data-i18n="cancel_btn"></button>
+        </div>
+      </div>
+      <div id="set-pin-step-2" class="hidden space-y-3 text-center">
+        <p class="text-sm font-semibold text-emerald-700" data-i18n="pin_set_success"></p>
+        <p class="text-xs text-slate-600" data-i18n="save_recovery_code_warning"></p>
+        <div id="generated-recovery-code" class="text-xl font-bold tracking-widest bg-amber-50 border border-amber-300 text-amber-900 rounded-xl py-3 px-4 select-all"></div>
+        <button id="copy-recovery-btn" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold" data-i18n="copy_code_btn"></button>
+        <button id="done-set-pin-btn" class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold" data-i18n="ok_btn"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Copy Viewer Modal ("PDF à°à°¾à°ªà± à°à±à°¡à°à°¡à°¿") -->
+  <div id="pdf-viewer-modal" class="fixed inset-0 z-40 bg-slate-900/75 backdrop-blur-sm hidden flex-col">
+    <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between no-print">
+      <h3 class="text-sm font-bold" data-i18n="view_pdf_copy_btn"></h3>
+      <div class="flex items-center gap-2">
+        <button id="modal-print-btn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold" data-i18n="print_view_btn"></button>
+        <button id="close-pdf-viewer-btn" class="p-1.5 rounded-lg hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="print-area" class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-700"></div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       I18N DICTIONARY (Telugu default, Hindi, English)
+       ===================================================================== */
+    const I18N = {
+      te: {
+        nav_dashboard: 'à°¡à°¾à°·à±âà°¬à±à°°à±à°¡à±',
+        nav_publishers: 'à°ªà±à°°à°à°¾à°°à°à±à°²à±',
+        nav_report: 'à°¨à°¿à°µà±à°¦à°¿à°',
+        nav_history: 'à°à°°à°¿à°¤à±à°°',
+        nav_settings: 'à°¸à±à°à±à°à°¿à°à°à±âà°²à±',
+        active_month_label: 'à°ªà±à°°à°¸à±à°¤à±à°¤ à°¨à±à°²',
+        congregation_label: 'à°¸à°à°à° à°ªà±à°°à±',
+        group_label: 'à°à±à°à°ªà± à°ªà±à°°à±',
+        overseer_label: 'à°à±à°à°ªà± à°ªà±à°µà°¿à°à°¾à°°à°£à°à°°à±à°¤ à°ªà±à°°à±',
+        servant_label: 'à°à±à°à°ªà± à°¸à±à°µà°à±à°¡à± à°ªà±à°°à±',
+        secretary_name_label: 'à°¸à±à°à±à°°à°à°°à± à°ªà±à°°à±',
+        secretary_wa_label: 'à°¸à±à°à±à°°à°à°°à± WhatsApp à°¨à°à°¬à°°à±',
+        not_set: 'à°¸à±à°à± à°à±à°¯à°²à±à°¦à±',
+        month_year_label: 'à°¨à±à°² & à°¸à°à°µà°¤à±à°¸à°°à°',
+        fifth_reminder: 'à°ªà±à°°à°¤à°¿ à°¨à±à°² 5à°µ à°¤à±à°¦à± à°²à±à°ªà± à°¸à±à°µà°¾ à°¨à°¿à°µà±à°¦à°¿à°à°¨à± à°ªà°à°ªà°¿à°à°à°à°²à°°à±.',
+        secretary_submitted_q: 'à°¨à°¿à°µà±à°¦à°¿à°à°²à± à°¸à±à°à±à°°à°à°°à±à°à°¿ à°¸à°®à°°à±à°ªà°¿à°à°à°¾à°°à°¾?',
+        yes_label: 'à°à°µà±à°¨à±',
+        no_label: 'à°à°¾à°¦à±',
+        ok_btn: 'à°¸à°°à±',
+        save_btn: 'à°¸à±à°µà± à°à±à°¯à°à°¡à°¿',
+        cancel_btn: 'à°°à°¦à±à°¦à±',
+        clear_btn: 'à°à±à°²à°¿à°¯à°°à±',
+        back_btn: 'à°µà±à°¨à±à°à°à±',
+        share_btn: 'à°ªà°à°à±à°à±à°à°¡à°¿',
+        copy_link_btn: 'à°²à°¿à°à°à± à°à°¾à°ªà± à°à±à°¯à°à°¡à°¿',
+        copy_code_btn: 'à°à±à°¡à± à°à°¾à°ªà± à°à±à°¯à°à°¡à°¿',
+        copied_msg: 'à°à°¾à°ªà± à°à±à°¯à°¬à°¡à°¿à°à°¦à°¿!',
+        dashboard_share_fmt: '{month} {year} à°¨à±à°² à°¸à±à°µà°¾ à°¨à°¿à°µà±à°¦à°¿à° à°¸à±à°à±à°°à°à°°à±à°à°¿ à°ªà°à°ªà°à°¡à°¿',
+        stat_total_publishers: 'à°®à±à°¤à±à°¤à° à°ªà±à°°à°à°¾à°°à°à±à°²à±',
+        stat_submitted: 'à°¨à°®à±à°¦à± à°à±à°¸à°¿à°¨à°µà°¿',
+        stat_pending: 'à°ªà±à°à°¡à°¿à°à°à±',
+        stat_part_yes: 'à°ªà°¾à°²à±à°à±à°¨à±à°¨à°µà°¾à°°à± (à°à°µà±à°¨à±)',
+        stat_part_no: 'à°ªà°¾à°²à±à°à±à°¨à°²à±à°¦à± (à°à°¾à°¦à±)',
+        stat_aux_pioneers: 'à°¸à°¹à°¾à°¯ à°ªà°¯à°¿à°¨à±à°°à±à°²à±',
+        stat_reg_pioneers: 'à°°à±à°à±à°¯à±à°²à°°à± à°ªà°¯à°¿à°¨à±à°°à±à°²à±',
+        stat_total_hours: 'à°®à±à°¤à±à°¤à° à°à°à°à°²à±',
+        stat_total_studies: 'à°®à±à°¤à±à°¤à° à°¬à±à°¬à°¿à°²à± à°à°§à±à°¯à°¯à°¨à°¾à°²à±',
+        stat_inactive: 'à°¨à°¿à°·à±à°à±à°°à°¿à°¯ à°ªà±à°°à°à°¾à°°à°à±à°²à±',
+        chart_submission_title: 'à°¨à°¿à°µà±à°¦à°¿à° à°¸à°®à°°à±à°ªà°£ à°¸à±à°¥à°¿à°¤à°¿',
+        chart_participation_title: 'à°ªà°¾à°²à±à°à±à°¨à±à°¨à°µà°¾à°°à± / à°ªà°¯à°¿à°¨à±à°°à±à°²à±',
+        add_publisher_btn: 'à°ªà±à°°à°à°¾à°°à°à±à°¡à°¿à°¨à°¿ à°à±à°¡à°¿à°à°à°à°¡à°¿',
+        edit_publisher_title: 'à°ªà±à°°à°à°¾à°°à°à±à°¡à°¿à°¨à°¿ à°¸à°µà°°à°¿à°à°à°à°¡à°¿',
+        publisher_name_label: 'à°ªà±à°°à°à°¾à°°à°à±à°¡à°¿ à°ªà±à°°à±',
+        phone_optional_label: 'à°«à±à°¨à± à°¨à°à°¬à°°à± (à°à°à±à°à°¿à°à°)',
+        search_publisher_placeholder: 'à°ªà±à°°à°à°¾à°°à°à±à°¡à°¿ à°ªà±à°°à± à°µà±à°¤à°à°à°¡à°¿...',
+        filter_all: 'à°à°à°¦à°°à±',
+        filter_pending: 'à°ªà±à°à°¡à°¿à°à°à±',
+        filter_participated: 'à°ªà°¾à°²à±à°à±à°¨à±à°¨à°µà°¾à°°à±',
+        filter_inactive: 'à°¨à°¿à°·à±à°à±à°°à°¿à°¯à±à°²à± (6 à°¨à±à°²à°²à±)',
+        no_publishers_msg: 'à°à°à°à°¾ à°ªà±à°°à°à°¾à°°à°à±à°²à± à°à±à°¡à°¿à°à°à°¬à°¡à°²à±à°¦à±.',
+        no_records_msg: 'à°°à°¿à°à°¾à°°à±à°¡à±à°²à± à°à°µà± à°²à±à°µà±.',
+        report_form_title: 'à°¨à±à°²à°µà°¾à°°à± à°¸à±à°µà°¾ à°¨à°¿à°µà±à°¦à°¿à°',
+        participated_label: 'à°¸à±à°µà°²à± à°ªà°¾à°²à±à°à±à°¨à±à°¨à°¾à°°à°¾?',
+        aux_pioneer_label: 'à°¸à°¹à°¾à°¯ à°ªà°¯à°¿à°¨à±à°°à±',
+        reg_pioneer_label: 'à°°à±à°à±à°¯à±à°²à°°à± à°ªà°¯à°¿à°¨à±à°°à±',
+        hours_label: 'à°à±à°·à±à°¤à±à°° à°¸à±à°µà°¾ à°à°à°à°²à±',
+        bible_studies_label: 'à°¬à±à°¬à°¿à°²à± à°à°§à±à°¯à°¯à°¨à°¾à°²à±',
+        remarks_label: 'à°µà±à°¯à°¾à°à±à°¯à°²à± (Remarks)',
+        remarks_placeholder: 'à°à°µà±à°¨à°¾ à°µà±à°¯à°¾à°à±à°¯à°²à± à°à°à°à± à°°à°¾à°¯à°à°¡à°¿...',
+        save_report_btn: 'à°¨à°¿à°µà±à°¦à°¿à° à°¸à±à°µà± à°à±à°¯à°à°¡à°¿',
+        report_saved_msg: 'à°¨à°¿à°µà±à°¦à°¿à° à°¸à±à°µà± à°à±à°¯à°¬à°¡à°¿à°à°¦à°¿!',
+        duplicate_report_err: 'à° à°ªà±à°°à°à°¾à°°à°à±à°¡à°¿à°à°¿ à° à°¨à±à°²à°à± à°à°ªà±à°ªà°à°¿à°à± à°¨à°¿à°µà±à°¦à°¿à° à°¨à°®à±à°¦à± à°à±à°¯à°¬à°¡à°¿à°à°¦à°¿. à°¦à°¯à°à±à°¸à°¿ à°à°°à°¿à°¤à±à°°à°²à± à°¸à°µà°°à°¿à°à°à°à°¡à°¿.',
+        add_pub_first_err: 'à°¦à°¯à°à±à°¸à°¿ à°®à±à°à°¦à±à°à°¾ à°ªà±à°°à°à°¾à°°à°à±à°²à°¨à± à°à±à°¡à°¿à°à°à°à°¡à°¿.',
+        all_months_btn: 'à°à°¨à±à°¨à°¿ à°¨à±à°²à°²à±',
+        search_history_placeholder: 'à°ªà±à°°à± à°²à±à°¦à°¾ à°¨à±à°²à°¤à± à°µà±à°¤à°à°à°¡à°¿...',
+        consolidated_summary_title: 'à°¸à°®à°à±à°° à°¨à°¿à°µà±à°¦à°¿à° à°¸à°¾à°°à°¾à°à°¶à°',
+        language_section_title: 'à°­à°¾à°· à°à°à°ªà°¿à°',
+        group_settings_title: 'à°¸à°à°à° & à°à±à°à°ªà± à°µà°¿à°µà°°à°¾à°²à±',
+        save_settings_btn: 'à°¸à±à°à±à°à°¿à°à°à±âà°²à± à°¸à±à°µà± à°à±à°¯à°à°¡à°¿',
+        settings_saved_msg: 'à°¸à±à°à±à°à°¿à°à°à±âà°²à± à°¸à±à°µà± à°à±à°¯à°¬à°¡à±à°¡à°¾à°¯à°¿!',
+        view_reminder_again_btn: 'à°®à±à°¦à°à°¿ à°°à°¿à°®à±à°à°¡à°°à± à°®à°³à±à°²à± à°à±à°¡à°à°¡à°¿',
+        reminder_modal_title: 'à°®à±à°à±à°¯à°®à±à°¨ à°¸à±à°à°¨à°²à±',
+        reminder_1: 'à° à°¨à°¿à°µà±à°¦à°¿à°à°²à± à°à±à°ªà±à°¯à°®à±à°¨à°µà°¿ à°à°¾à°¬à°à±à°à°¿, à°µà±à°²à±à°¤à± à° app à°à°¿ lock à°ªà±à°à±à°à±à°à±à°à°¡à°¿, à°²à±à°¦à°¾ à°à°µà°°à± à°à±à°¡à°à±à°à°¡à°¾ à°à°¾à°à±à°°à°¤à±à°¤à°à°¾ à°à°à°¡à°à°¡à°¿.',
+        reminder_2: 'Congregation name, group name Settings à°²à± save à°à±à°¸à±à°à±à°à°²à°°à±.',
+        reminder_3: 'Reports à°¨à°®à±à°¦à± à°à±à°¯à°¡à°¾à°¨à°¿à°à°¿ à°®à± group à°²à± à°à°¨à±à°¨ à°µà°¾à°³à±à°²à°à°¦à°°à°¿ à°ªà±à°°à±à°²à± add à°à±à°¸à±à°à±à°à°²à°°à±.',
+        reminder_4: 'à°®à±à°°à± PIN set à°à±à°¸à±à°à±à°à°à± recovery code à°¨à°¿ save à°à±à°¸à°¿ à°ªà±à°à±à°à±à°à±à°à°¡à°¿, à°²à±à°¦à°à°à± PIN à°®à°°à±à°à°¿à°ªà±à°¤à± à°®à±à°°à± à°®à°³à±à°²à± set à°à±à°¸à±à°à±à°²à±à°°à±.',
+        share_section_title: 'à°¨à±à°²à°µà°¾à°°à± à°¨à°¿à°µà±à°¦à°¿à° à°¸à°¾à°°à°¾à°à°¶à° & à°·à±à°°à±',
+        share_detailed_pdf_btn: 'à°µà°¿à°µà°°à°£à°¾à°¤à±à°®à° PDF (WhatsApp)',
+        share_summary_pdf_btn: 'à°¸à°¾à°°à°¾à°à°¶ PDF (WhatsApp)',
+        share_text_wa_btn: 'à°à±à°à±à°¸à±à°à± à°·à±à°°à± (WhatsApp)',
+        download_detailed_pdf_btn: 'PDF à°¡à±à°¨à±âà°²à±à°¡à±',
+        view_pdf_copy_btn: 'PDF à°à°¾à°ªà± à°à±à°¡à°à°¡à°¿',
+        print_view_btn: 'à°ªà±à°°à°¿à°à°à± à°µà±à°¯à±',
+        pdf_fallback_msg: 'PDF à°¡à±à°¨à±âà°²à±à°¡à± à°à±à°¯à°¬à°¡à°¿à°à°¦à°¿. à°¦à°¯à°à±à°¸à°¿ WhatsApp à°à°ªà±à°¨à± à°à±à°¸à°¿ à° PDF à°¨à± à°à°à°¾à°à± à°à±à°¸à°¿ à°ªà°à°ªà°à°¡à°¿.',
+        share_this_app_title: 'à° à°¯à°¾à°ªà±âà°¨à± à°ªà°à°à±à°à±à°à°¡à°¿',
+        share_app_text: 'JW Congregation Group Service Reports à°à°ªà°¯à±à°à°¿à°à°à°¡à°¾à°¨à°¿à°à°¿ à° à°²à°¿à°à°à± à°à°ªà±à°¨à± à°à±à°¯à°à°¡à°¿:',
+        backup_section_title: 'à°¬à±à°¯à°¾à°à°ªà± & à°à°à±à°®à°¤à°¿ / à°¦à°¿à°à±à°®à°¤à°¿',
+        export_json_btn: 'JSON à°¬à±à°¯à°¾à°à°ªà± à°¡à±à°¨à±âà°²à±à°¡à±',
+        import_json_btn: 'JSON à°°à±à°¸à±à°à±à°°à±',
+        export_csv_btn: 'Excel/CSV à°à°à±à°®à°¤à°¿',
+        import_csv_btn: 'CSV à°¦à°¿à°à±à°®à°¤à°¿',
+        security_section_title: 'à°­à°¦à±à°°à°¤ à°®à°°à°¿à°¯à± à°à±à°ªà±à°¯à°¤',
+        security_desc: 'à°®à± à°¸à°à°à°, à°à±à°à°ªà±, à°ªà±à°°à°à°¾à°°à°à±à°²à± à°®à°°à°¿à°¯à± à°¨à°¿à°µà±à°¦à°¿à°à°² à°¡à±à°à°¾ à°ªà±à°°à±à°¤à°¿à°à°¾ à°®à± à°«à±à°¨à±/à°¬à±à°°à±à°à°°à±âà°²à±à°¨à± à°à±à°ªà±à°¯à°à°à°¾ à°¸à±à°µà± à°à±à°¯à°¬à°¡à±à°¤à±à°à°¦à°¿. à°®à±à°°à± à°¸à±à°µà°¯à°à°à°¾ à°·à±à°°à± à°²à±à°¦à°¾ à°à°à±à°®à°¤à°¿ à°à±à°¸à°¿à°¨à°ªà±à°ªà±à°¡à± à°®à°¾à°¤à±à°°à°®à± à°à°¦à°¿ à°¬à°¯à°à°à± à°µà±à°³à±à°¤à±à°à°¦à°¿.',
+        set_pin_btn: 'PIN à°¸à±à°à± à°à±à°¯à°à°¡à°¿',
+        remove_pin_btn: 'PIN à°¤à±à°¸à°¿à°µà±à°¯à°à°¡à°¿',
+        pin_locked_status: 'PIN à°²à°¾à°à± à°à°¨à±âà°²à± à°à°à°¦à°¿',
+        pin_unlocked_status: 'à°²à°¾à°à± à°²à±à°¦à± (à°à°¨à±âà°²à°¾à°à±)',
+        pin_4_digit_hint: 'à°à°à±à°à°¿à°¤à°à°à°¾ 4 à°à°à°à±à°² PIN à°¨à°®à±à°¦à± à°à±à°¯à°à°¡à°¿.',
+        pin_invalid_err: 'à°¦à°¯à°à±à°¸à°¿ à°¸à°°à°¿à°ªà±à°²à± 4 à°à°à°à±à°² PIN à°¨à°®à±à°¦à± à°à±à°¯à°à°¡à°¿.',
+        pin_set_success: 'PIN à°µà°¿à°à°¯à°µà°à°¤à°à°à°¾ à°¸à±à°à± à°à±à°¯à°¬à°¡à°¿à°à°¦à°¿!',
+        save_recovery_code_warning: 'à° à°°à°¿à°à°µà°°à± à°à±à°¡à±âà°¨à± à°¸à±à°°à°à±à°·à°¿à°¤à°à°à°¾ à°°à°¾à°¸à±à°à±à°à°¡à°¿. PIN à°®à°°à±à°à°¿à°ªà±à°¤à± à°à°¦à°¿ à°à°µà°¸à°°à° à°à°µà±à°¤à±à°à°¦à°¿.',
+        pin_removed_msg: 'PIN à°¤à±à°¸à°¿à°µà±à°¯à°¬à°¡à°¿à°à°¦à°¿.',
+        enter_pin_prompt: 'à°à±à°¨à°¸à°¾à°à°¡à°¾à°¨à°¿à°à°¿ à°®à± 4 à°à°à°à±à°² PIN à°¨à°®à±à°¦à± à°à±à°¯à°à°¡à°¿.',
+        unlock_btn: 'à°à°¨à±âà°²à°¾à°à± à°à±à°¯à°à°¡à°¿',
+        wrong_pin_err: 'à°¤à°ªà±à°ªà± PIN. à°®à°³à±à°²à± à°ªà±à°°à°¯à°¤à±à°¨à°¿à°à°à°à°¡à°¿.',
+        forgot_pin_recovery: 'PIN à°®à°°à±à°à°¿à°ªà±à°¯à°¾à°°à°¾? à°°à°¿à°à°µà°°à± à°à±à°¡à± à°à°ªà°¯à±à°à°¿à°à°à°à°¡à°¿',
+        enter_recovery_prompt: 'à°®à±à°°à± à°¸à±à°µà± à°à±à°¸à±à°à±à°¨à±à°¨ à°°à°¿à°à°µà°°à± à°à±à°¡à± à°¨à°®à±à°¦à± à°à±à°¯à°à°¡à°¿.',
+        reset_pin_btn: 'PIN à°°à±à°¸à±à°à± à°à±à°¯à°à°¡à°¿',
+        wrong_recovery_err: 'à°¤à°ªà±à°ªà± à°°à°¿à°à°µà°°à± à°à±à°¡à±.',
+        edit_label: 'à°¸à°µà°°à°¿à°à°à°à°¡à°¿',
+        delete_label: 'à°¤à±à°²à°à°¿à°à°à°à°¡à°¿',
+        confirm_delete_msg: 'à°¦à±à°¨à°¿à°¨à°¿ à°¤à±à°²à°à°¿à°à°à°¾à°²à°¨à±à°à±à°à°à±à°¨à±à°¨à°¾à°°à°¾?',
+        months: ['à°à°¨à°µà°°à°¿','à°«à°¿à°¬à±à°°à°µà°°à°¿','à°®à°¾à°°à±à°à°¿','à°à°ªà±à°°à°¿à°²à±','à°®à±','à°à±à°¨à±','à°à±à°²à±','à°à°à°¸à±à°à±','à°¸à±à°ªà±à°à±à°à°¬à°°à±','à°à°à±à°à±à°¬à°°à±','à°¨à°µà°à°¬à°°à±','à°¡à°¿à°¸à±à°à°¬à°°à±'],
+        summary_all_pub: 'à°à°¨à±à°¨à°¿ à°ªà±à°°à°à°¾à°°à°à±à°²à±',
+        summary_inactive: 'à°¨à°¿à°·à±à°à±à°°à°¿à°¯ à°ªà±à°°à°à°¾à°°à°à±à°²à±',
+        summary_pub_studies: 'à°ªà±à°°à°à°¾à°°à°à±à°²à± â à°¬à±à°¬à°¿à°²à± à°à°§à±à°¯à°¯à°¨à°¾à°²à±',
+        summary_aux_line: 'à°¸à°¹à°¾à°¯ à°ªà°¯à°¿à°¨à±à°°à±à°²à± â à°à°à°à°²à± â à°¬à±à°¬à°¿à°²à± à°à°§à±à°¯à°¯à°¨à°¾à°²à±',
+        summary_reg_line: 'à°°à±à°à±à°¯à±à°²à°°à± à°ªà°¯à°¿à°¨à±à°°à±à°²à± â à°à°à°à°²à± â à°¬à±à°¬à°¿à°²à± à°à°§à±à°¯à°¯à°¨à°¾à°²à±',
+        pending_list_title: 'à°ªà±à°à°¡à°¿à°à°à± à°ªà±à°°à°à°¾à°°à°à±à°²à±',
+        inactive_list_title: 'à°¨à°¿à°·à±à°à±à°°à°¿à°¯ à°ªà±à°°à°à°¾à°°à°à±à°²à± (à°à°¤ 6 à°¨à±à°²à°²à±à°²à± à°¨à°¿à°µà±à°¦à°¿à° à°²à±à°¨à°¿à°µà°¾à°°à±)'
+      },
+      hi: {
+        nav_dashboard: 'à¤¡à¥à¤¶à¤¬à¥à¤°à¥à¤¡',
+        nav_publishers: 'à¤ªà¥à¤°à¤à¤¾à¤°à¤',
+        nav_report: 'à¤°à¤¿à¤ªà¥à¤°à¥à¤',
+        nav_history: 'à¤à¤¤à¤¿à¤¹à¤¾à¤¸',
+        nav_settings: 'à¤¸à¥à¤à¤¿à¤à¤à¥à¤¸',
+        active_month_label: 'à¤µà¤°à¥à¤¤à¤®à¤¾à¤¨ à¤®à¤¹à¥à¤¨à¤¾',
+        congregation_label: 'à¤®à¤à¤¡à¤²à¥ à¤à¤¾ à¤¨à¤¾à¤®',
+        group_label: 'à¤¸à¤®à¥à¤¹ à¤à¤¾ à¤¨à¤¾à¤®',
+        overseer_label: 'à¤¸à¤®à¥à¤¹ à¤à¤§à¥à¤¯à¤à¥à¤· à¤à¤¾ à¤¨à¤¾à¤®',
+        servant_label: 'à¤¸à¤®à¥à¤¹ à¤¸à¥à¤µà¤ à¤à¤¾ à¤¨à¤¾à¤®',
+        secretary_name_label: 'à¤¸à¤à¤¿à¤µ à¤à¤¾ à¤¨à¤¾à¤®',
+        secretary_wa_label: 'à¤¸à¤à¤¿à¤µ WhatsApp à¤¨à¤à¤¬à¤°',
+        not_set: 'à¤¸à¥à¤ à¤¨à¤¹à¥à¤ à¤à¤¿à¤¯à¤¾ à¤à¤¯à¤¾',
+        month_year_label: 'à¤®à¤¹à¥à¤¨à¤¾ à¤à¤° à¤µà¤°à¥à¤·',
+        fifth_reminder: 'à¤à¥à¤ªà¤¯à¤¾ à¤¹à¤° à¤®à¤¹à¥à¤¨à¥ à¤à¥ 5 à¤¤à¤¾à¤°à¥à¤ à¤¸à¥ à¤ªà¤¹à¤²à¥ à¤¸à¥à¤µà¤¾ à¤°à¤¿à¤ªà¥à¤°à¥à¤ à¤­à¥à¤à¥à¤à¥¤',
+        secretary_submitted_q: 'à¤à¥à¤¯à¤¾ à¤°à¤¿à¤ªà¥à¤°à¥à¤ à¤¸à¤à¤¿à¤µ à¤à¥ à¤à¤®à¤¾ à¤à¤° à¤¦à¥ à¤à¤ à¤¹à¥?',
+        yes_label: 'à¤¹à¤¾à¤',
+        no_label: 'à¤¨à¤¹à¥à¤',
+        ok_btn: 'à¤ à¥à¤ à¤¹à¥',
+        save_btn: 'à¤¸à¤¹à¥à¤à¥à¤',
+        cancel_btn: 'à¤°à¤¦à¥à¤¦ à¤à¤°à¥à¤',
+        clear_btn: 'à¤¸à¤¾à¤«à¤¼ à¤à¤°à¥à¤',
+        back_btn: 'à¤µà¤¾à¤ªà¤¸',
+        share_btn: 'à¤¶à¥à¤¯à¤° à¤à¤°à¥à¤',
+        copy_link_btn: 'à¤²à¤¿à¤à¤ à¤à¥à¤ªà¥ à¤à¤°à¥à¤',
+        copy_code_btn: 'à¤à¥à¤¡ à¤à¥à¤ªà¥ à¤à¤°à¥à¤',
+        copied_msg: 'à¤à¥à¤ªà¥ à¤¹à¥ à¤à¤¯à¤¾!',
+        dashboard_share_fmt: '{month} {year} à¤à¥ à¤¸à¥à¤µà¤¾ à¤°à¤¿à¤ªà¥à¤°à¥à¤ à¤¸à¤à¤¿à¤µ à¤à¥ à¤­à¥à¤à¥à¤',
+        stat_total_publishers: 'à¤à¥à¤² à¤ªà¥à¤°à¤à¤¾à¤°à¤',
+        stat_submitted: 'à¤à¤®à¤¾ à¤à¥ à¤à¤à¤',
+        stat_pending: 'à¤¬à¤¾à¤à¥ (à¤ªà¥à¤à¤¡à¤¿à¤à¤)',
+        stat_part_yes: 'à¤­à¤¾à¤ à¤²à¤¿à¤¯à¤¾ (à¤¹à¤¾à¤)',
+        stat_part_no: 'à¤­à¤¾à¤ à¤¨à¤¹à¥à¤ à¤²à¤¿à¤¯à¤¾ (à¤¨à¤¹à¥à¤)',
+        stat_aux_pioneers: 'à¤¸à¤¹à¤¾à¤¯à¤ à¤ªà¤¾à¤¯à¤¨à¤¿à¤¯à¤°',
+        stat_reg_pioneers: 'à¤¨à¤¿à¤¯à¤®à¤¿à¤¤ à¤ªà¤¾à¤¯à¤¨à¤¿à¤¯à¤°',
+        stat_total_hours: 'à¤à¥à¤² à¤à¤à¤à¥',
+        stat_total_studies: 'à¤à¥à¤² à¤¬à¤¾à¤à¤¬à¤² à¤à¤§à¥à¤¯à¤¯à¤¨',
+        stat_inactive: 'à¤¨à¤¿à¤·à¥à¤à¥à¤°à¤¿à¤¯ à¤ªà¥à¤°à¤à¤¾à¤°à¤',
+        chart_submission_title: 'à¤°à¤¿à¤ªà¥à¤°à¥à¤ à¤à¤®à¤¾ à¤à¤°à¤¨à¥ à¤à¥ à¤¸à¥à¤¥à¤¿à¤¤à¤¿',
+        chart_participation_title: 'à¤­à¤¾à¤à¥à¤¦à¤¾à¤°à¥ / à¤ªà¤¾à¤¯à¤¨à¤¿à¤¯à¤°',
+        add_publisher_btn: 'à¤ªà¥à¤°à¤à¤¾à¤°à¤ à¤à¥à¤¡à¤¼à¥à¤',
+        edit_publisher_title: 'à¤ªà¥à¤°à¤à¤¾à¤°à¤ à¤¸à¤à¤ªà¤¾à¤¦à¤¿à¤¤ à¤à¤°à¥à¤',
+        publisher_name_label: 'à¤ªà¥à¤°à¤à¤¾à¤°à¤ à¤à¤¾ à¤¨à¤¾à¤®',
+        phone_optional_label: 'à¤«à¤¼à¥à¤¨ à¤¨à¤à¤¬à¤° (à¤µà¥à¤à¤²à¥à¤ªà¤¿à¤)',
+        search_publisher_placeholder: 'à¤ªà¥à¤°à¤à¤¾à¤°à¤ à¤à¤¾ à¤¨à¤¾à¤® à¤à¥à¤à¥à¤...',
+        filter_all: 'à¤¸à¤­à¥',
+        filter_pending: 'à¤ªà¥à¤à¤¡à¤¿à¤à¤',
+        filter_participated: 'à¤­à¤¾à¤ à¤²à¤¿à¤¯à¤¾',
+        filter_inactive: 'à¤¨à¤¿à¤·à¥à¤à¥à¤°à¤¿à¤¯ (6 à¤®à¤¹à¥à¤¨à¥)',
+        no_publishers_msg: 'à¤à¤­à¥ à¤à¥à¤ à¤ªà¥à¤°à¤à¤¾à¤°à¤ à¤¨à¤¹à¥à¤ à¤à¥à¤¡à¤¼à¤¾ à¤à¤¯à¤¾ à¤¹à¥à¥¤',
+        no_records_msg: 'à¤à¥à¤ à¤°à¤¿à¤à¥à¤°à¥à¤¡ à¤¨à¤¹à¥à¤ à¤®à¤¿à¤²à¤¾à¥¤',
+        report_form_title: 'à¤®à¤¾à¤¸à¤¿à¤ à¤¸à¥à¤µà¤¾ à¤°à¤¿à¤ªà¥à¤°à¥à¤',
+        participated_label: 'à¤à¥à¤¯à¤¾ à¤¸à¥à¤µà¤¾ à¤®à¥à¤ à¤­à¤¾à¤ à¤²à¤¿à¤¯à¤¾?',
+        aux_pioneer_label: 'à¤¸à¤¹à¤¾à¤¯à¤ à¤ªà¤¾à¤¯à¤¨à¤¿à¤¯à¤°',
+        reg_pioneer_label: 'à¤¨à¤¿à¤¯à¤®à¤¿à¤¤ à¤ªà¤¾à¤¯à¤¨à¤¿à¤¯à¤°',
+        hours_label: 'à¤à¥à¤·à¥à¤¤à¥à¤° à¤¸à¥à¤µà¤¾ à¤à¤à¤à¥',
+        bible_studies_label: 'à¤¬à¤¾à¤à¤¬à¤² à¤à¤§à¥à¤¯à¤¯à¤¨',
+        remarks_label: 'à¤à¤¿à¤ªà¥à¤ªà¤£à¥ (Remarks)',
+        remarks_placeholder: 'à¤à¥à¤ à¤à¤¿à¤ªà¥à¤ªà¤£à¥ à¤²à¤¿à¤à¥à¤...',
+        save_report_btn: 'à¤°à¤¿à¤ªà¥à¤°à¥à¤ à¤¸à¤¹à¥à¤à¥à¤',
+        report_saved_msg: 'à¤°à¤¿à¤ªà¥à¤°à¥à¤ à¤¸à¤¹à¥à¤à¥ à¤à¤!',
+        duplicate_report_err: 'à¤à¤¸ à¤ªà¥à¤°à¤à¤¾à¤°à¤ à¤à¥ à¤à¤¸ à¤®à¤¹à¥à¤¨à¥ à¤à¥ à¤°à¤¿à¤ªà¥à¤°à¥à¤ à¤ªà¤¹à¤²à¥ à¤¸à¥ à¤®à¥à¤à¥à¤¦ à¤¹à¥à¥¤ à¤à¥à¤ªà¤¯à¤¾ à¤à¤¤à¤¿à¤¹à¤¾à¤¸ à¤®à¥à¤ à¤¸à¤à¤ªà¤¾à¤¦à¤¿à¤¤ à¤à¤°à¥à¤à¥¤',
+        add_pub_first_err: 'à¤à¥à¤ªà¤¯à¤¾ à¤ªà¤¹à¤²à¥ à¤ªà¥à¤°à¤à¤¾à¤°à¤ à¤à¥à¤¡à¤¼à¥à¤à¥¤',
+        all_months_btn: 'à¤¸à¤­à¥ à¤®à¤¹à¥à¤¨à¥',
+        search_history_placeholder: 'à¤¨à¤¾à¤® à¤¯à¤¾ à¤®à¤¹à¥à¤¨à¥ à¤¸à¥ à¤à¥à¤à¥à¤...',
+        consolidated_summary_title: 'à¤¸à¤®à¥à¤à¤¿à¤¤ à¤°à¤¿à¤ªà¥à¤°à¥à¤ à¤¸à¤¾à¤°à¤¾à¤à¤¶',
+        language_section_title: 'à¤­à¤¾à¤·à¤¾ à¤à¤¯à¤¨',
+        group_settings_title: 'à¤®à¤à¤¡à¤²à¥ à¤à¤° à¤¸à¤®à¥à¤¹ à¤µà¤¿à¤µà¤°à¤£',
+        save_settings_btn: 'à¤¸à¥à¤à¤¿à¤à¤à¥à¤¸ à¤¸à¤¹à¥à¤à¥à¤',
+        settings_saved_msg: 'à¤¸à¥à¤à¤¿à¤à¤à¥à¤¸ à¤¸à¤¹à¥à¤à¥ à¤à¤à¤!',
+        view_reminder_again_btn: 'à¤ªà¤¹à¤²à¥ à¤¬à¤¾à¤° à¤µà¤¾à¤²à¤¾ à¤°à¤¿à¤®à¤¾à¤à¤à¤¡à¤° à¤«à¤¿à¤° à¤¦à¥à¤à¥à¤',
+        reminder_modal_title: 'à¤®à¤¹à¤¤à¥à¤µà¤ªà¥à¤°à¥à¤£ à¤¸à¥à¤à¤¨à¤¾',
+        reminder_1: 'à¤¯à¥ à¤°à¤¿à¤ªà¥à¤°à¥à¤ à¤à¥à¤ªà¤¨à¥à¤¯ à¤¹à¥à¤, à¤à¤¸à¤²à¤¿à¤ à¤¸à¤à¤­à¤µ à¤¹à¥ à¤¤à¥ à¤à¤¸ à¤à¤ª à¤ªà¤° à¤²à¥à¤ à¤²à¤à¤¾à¤à¤, à¤¯à¤¾ à¤¸à¤¾à¤µà¤§à¤¾à¤¨ à¤°à¤¹à¥à¤ à¤à¤¿ à¤à¥à¤ à¤à¤¸à¥ à¤¨ à¤¦à¥à¤à¥à¥¤',
+        reminder_2: 'à¤à¤ª Settings à¤®à¥à¤ à¤®à¤à¤¡à¤²à¥ à¤à¤¾ à¤¨à¤¾à¤® à¤à¤° à¤¸à¤®à¥à¤¹ à¤à¤¾ à¤¨à¤¾à¤® à¤¸à¤¹à¥à¤ à¤¸à¤à¤¤à¥ à¤¹à¥à¤à¥¤',
+        reminder_3: 'à¤°à¤¿à¤ªà¥à¤°à¥à¤ à¤¦à¤°à¥à¤ à¤à¤°à¤¨à¥ à¤à¥ à¤²à¤¿à¤ à¤à¤ªà¤¨à¥ à¤¸à¤®à¥à¤¹ à¤à¥ à¤¸à¤­à¥ à¤²à¥à¤à¥à¤ à¤à¥ à¤¨à¤¾à¤® à¤à¥à¤¡à¤¼à¥à¤à¥¤',
+        reminder_4: 'à¤¯à¤¦à¤¿ à¤à¤ª PIN à¤¸à¥à¤ à¤à¤°à¤¤à¥ à¤¹à¥à¤, à¤¤à¥ à¤°à¤¿à¤à¤µà¤°à¥ à¤à¥à¤¡ à¤à¥ à¤¸à¥à¤°à¤à¥à¤·à¤¿à¤¤ à¤°à¤à¥à¤, à¤¨à¤¹à¥à¤ à¤¤à¥ PIN à¤­à¥à¤²à¤¨à¥ à¤ªà¤° à¤à¤ª à¤à¤¸à¥ à¤°à¥à¤¸à¥à¤ à¤¨à¤¹à¥à¤ à¤à¤° à¤ªà¤¾à¤à¤à¤à¥à¥¤',
+        share_section_title: 'à¤®à¤¾à¤¸à¤¿à¤ à¤°à¤¿à¤ªà¥à¤°à¥à¤ à¤¸à¤¾à¤°à¤¾à¤à¤¶ à¤à¤° à¤¶à¥à¤¯à¤°',
+        share_detailed_pdf_btn: 'à¤µà¤¿à¤¸à¥à¤¤à¥à¤¤ PDF (WhatsApp)',
+        share_summary_pdf_btn: 'à¤¸à¤¾à¤°à¤¾à¤à¤¶ PDF (WhatsApp)',
+        share_text_wa_btn: 'à¤à¥à¤à¥à¤¸à¥à¤ à¤¶à¥à¤¯à¤° (WhatsApp)',
+        download_detailed_pdf_btn: 'PDF à¤¡à¤¾à¤à¤¨à¤²à¥à¤¡',
+        view_pdf_copy_btn: 'PDF à¤à¥à¤ªà¥ à¤¦à¥à¤à¥à¤',
+        print_view_btn: 'à¤ªà¥à¤°à¤¿à¤à¤ à¤µà¥à¤¯à¥',
+        pdf_fallback_msg: 'PDF à¤¡à¤¾à¤à¤¨à¤²à¥à¤¡ à¤¹à¥ à¤à¤ à¤¹à¥à¥¤ à¤à¥à¤ªà¤¯à¤¾ WhatsApp à¤à¥à¤²à¤à¤° à¤à¤¸à¥ à¤à¤à¥à¤ à¤à¤°à¥à¤ à¤à¤° à¤­à¥à¤à¥à¤à¥¤',
+        share_this_app_title: 'à¤à¤¸ à¤à¤ª à¤à¥ à¤¶à¥à¤¯à¤° à¤à¤°à¥à¤',
+        share_app_text: 'JW Congregation Group Service Reports à¤à¥à¤²à¤¨à¥ à¤à¥ à¤²à¤¿à¤ à¤à¤¸ à¤²à¤¿à¤à¤ à¤à¤¾ à¤à¤ªà¤¯à¥à¤ à¤à¤°à¥à¤:',
+        backup_section_title: 'à¤¬à¥à¤à¤à¤ª à¤à¤° à¤¨à¤¿à¤°à¥à¤¯à¤¾à¤¤ / à¤à¤¯à¤¾à¤¤',
+        export_json_btn: 'JSON à¤¬à¥à¤à¤à¤ª à¤¡à¤¾à¤à¤¨à¤²à¥à¤¡',
+        import_json_btn: 'JSON à¤°à¥à¤¸à¥à¤à¥à¤°',
+        export_csv_btn: 'Excel/CSV à¤¨à¤¿à¤°à¥à¤¯à¤¾à¤¤',
+        import_csv_btn: 'CSV à¤à¤¯à¤¾à¤¤',
+        security_section_title: 'à¤¸à¥à¤°à¤à¥à¤·à¤¾ à¤à¤° à¤à¥à¤ªà¤¨à¥à¤¯à¤¤à¤¾',
+        security_desc: 'à¤à¤ªà¤à¥ à¤®à¤à¤¡à¤²à¥, à¤¸à¤®à¥à¤¹, à¤ªà¥à¤°à¤à¤¾à¤°à¤à¥à¤ à¤à¤° à¤°à¤¿à¤ªà¥à¤°à¥à¤ à¤à¤¾ à¤¸à¤¾à¤°à¤¾ à¤¡à¥à¤à¤¾ à¤à¥à¤µà¤² à¤à¤ªà¤à¥ à¤«à¤¼à¥à¤¨/à¤¬à¥à¤°à¤¾à¤à¤à¤¼à¤° à¤®à¥à¤ à¤¨à¤¿à¤à¥ à¤°à¥à¤ª à¤¸à¥ à¤¸à¤¹à¥à¤à¤¾ à¤à¤¾à¤¤à¤¾ à¤¹à¥à¥¤ à¤¯à¤¹ à¤à¥à¤µà¤² à¤¤à¤­à¥ à¤¬à¤¾à¤¹à¤° à¤à¤¾à¤¤à¤¾ à¤¹à¥ à¤à¤¬ à¤à¤ª à¤à¤¸à¥ à¤¸à¥à¤µà¤¯à¤ à¤¶à¥à¤¯à¤° à¤¯à¤¾ à¤à¤à¥à¤¸à¤ªà¥à¤°à¥à¤ à¤à¤°à¤¤à¥ à¤¹à¥à¤à¥¤',
+        set_pin_btn: 'PIN à¤¸à¥à¤ à¤à¤°à¥à¤',
+        remove_pin_btn: 'PIN à¤¹à¤à¤¾à¤à¤',
+        pin_locked_status: 'PIN à¤²à¥à¤ à¤à¤¾à¤²à¥ à¤¹à¥',
+        pin_unlocked_status: 'à¤à¥à¤ à¤²à¥à¤ à¤¨à¤¹à¥à¤ (à¤à¤¨à¤²à¥à¤à¥à¤¡)',
+        pin_4_digit_hint: 'à¤ à¥à¤ 4 à¤à¤à¤à¥à¤ à¤à¤¾ PIN à¤¦à¤°à¥à¤ à¤à¤°à¥à¤à¥¤',
+        pin_invalid_err: 'à¤à¥à¤ªà¤¯à¤¾ à¤®à¥à¤² à¤à¤¾à¤¨à¥ à¤µà¤¾à¤²à¤¾ 4 à¤à¤à¤à¥à¤ à¤à¤¾ PIN à¤¦à¤°à¥à¤ à¤à¤°à¥à¤à¥¤',
+        pin_set_success: 'PIN à¤¸à¤«à¤²à¤¤à¤¾à¤ªà¥à¤°à¥à¤µà¤ à¤¸à¥à¤ à¤¹à¥ à¤à¤¯à¤¾!',
+        save_recovery_code_warning: 'à¤à¤¸ à¤°à¤¿à¤à¤µà¤°à¥ à¤à¥à¤¡ à¤à¥ à¤¸à¥à¤°à¤à¥à¤·à¤¿à¤¤ à¤°à¤à¥à¤à¥¤ PIN à¤­à¥à¤²à¤¨à¥ à¤ªà¤° à¤à¤¸à¤à¥ à¤à¤µà¤¶à¥à¤¯à¤à¤¤à¤¾ à¤¹à¥à¤à¥à¥¤',
+        pin_removed_msg: 'PIN à¤¹à¤à¤¾ à¤¦à¤¿à¤¯à¤¾ à¤à¤¯à¤¾à¥¤',
+        enter_pin_prompt: 'à¤à¤à¥ à¤¬à¤¢à¤¼à¤¨à¥ à¤à¥ à¤²à¤¿à¤ à¤à¤ªà¤¨à¤¾ 4 à¤à¤à¤à¥à¤ à¤à¤¾ PIN à¤¦à¤°à¥à¤ à¤à¤°à¥à¤à¥¤',
+        unlock_btn: 'à¤à¤¨à¤²à¥à¤ à¤à¤°à¥à¤',
+        wrong_pin_err: 'à¤à¤²à¤¤ PINà¥¤ à¤ªà¥à¤¨à¤ à¤ªà¥à¤°à¤¯à¤¾à¤¸ à¤à¤°à¥à¤à¥¤',
+        forgot_pin_recovery: 'PIN à¤­à¥à¤² à¤à¤? à¤°à¤¿à¤à¤µà¤°à¥ à¤à¥à¤¡ à¤à¤¾ à¤à¤ªà¤¯à¥à¤ à¤à¤°à¥à¤',
+        enter_recovery_prompt: 'à¤à¤ªà¤¨à¤¾ à¤¸à¤¹à¥à¤à¤¾ à¤¹à¥à¤ à¤°à¤¿à¤à¤µà¤°à¥ à¤à¥à¤¡ à¤¦à¤°à¥à¤ à¤à¤°à¥à¤à¥¤',
+        reset_pin_btn: 'PIN à¤°à¥à¤¸à¥à¤ à¤à¤°à¥à¤',
+        wrong_recovery_err: 'à¤à¤²à¤¤ à¤°à¤¿à¤à¤µà¤°à¥ à¤à¥à¤¡à¥¤',
+        edit_label: 'à¤¸à¤à¤ªà¤¾à¤¦à¤¿à¤¤ à¤à¤°à¥à¤',
+        delete_label: 'à¤¹à¤à¤¾à¤à¤',
+        confirm_delete_msg: 'à¤à¥à¤¯à¤¾ à¤à¤ª à¤à¤¸à¥ à¤¹à¤à¤¾à¤¨à¤¾ à¤à¤¾à¤¹à¤¤à¥ à¤¹à¥à¤?',
+        months: ['à¤à¤¨à¤µà¤°à¥','à¤«à¤¼à¤°à¤µà¤°à¥','à¤®à¤¾à¤°à¥à¤','à¤à¤ªà¥à¤°à¥à¤²','à¤®à¤','à¤à¥à¤¨','à¤à¥à¤²à¤¾à¤','à¤à¤à¤¸à¥à¤¤','à¤¸à¤¿à¤¤à¤à¤¬à¤°','à¤à¤à¥à¤à¥à¤¬à¤°','à¤¨à¤µà¤à¤¬à¤°','à¤¦à¤¿à¤¸à¤à¤¬à¤°'],
+        summary_all_pub: 'à¤¸à¤­à¥ à¤ªà¥à¤°à¤à¤¾à¤°à¤',
+        summary_inactive: 'à¤¨à¤¿à¤·à¥à¤à¥à¤°à¤¿à¤¯ à¤ªà¥à¤°à¤à¤¾à¤°à¤',
+        summary_pub_studies: 'à¤ªà¥à¤°à¤à¤¾à¤°à¤ â à¤¬à¤¾à¤à¤¬à¤² à¤à¤§à¥à¤¯à¤¯à¤¨',
+        summary_aux_line: 'à¤¸à¤¹à¤¾à¤¯à¤ à¤ªà¤¾à¤¯à¤¨à¤¿à¤¯à¤° â à¤à¤à¤à¥ â à¤¬à¤¾à¤à¤¬à¤² à¤à¤§à¥à¤¯à¤¯à¤¨',
+        summary_reg_line: 'à¤¨à¤¿à¤¯à¤®à¤¿à¤¤ à¤ªà¤¾à¤¯à¤¨à¤¿à¤¯à¤° â à¤à¤à¤à¥ â à¤¬à¤¾à¤à¤¬à¤² à¤à¤§à¥à¤¯à¤¯à¤¨',
+        pending_list_title: 'à¤ªà¥à¤à¤¡à¤¿à¤à¤ à¤ªà¥à¤°à¤à¤¾à¤°à¤',
+        inactive_list_title: 'à¤¨à¤¿à¤·à¥à¤à¥à¤°à¤¿à¤¯ à¤ªà¥à¤°à¤à¤¾à¤°à¤ (à¤ªà¤¿à¤à¤²à¥ 6 à¤®à¤¹à¥à¤¨à¥à¤ à¤¸à¥ à¤à¥à¤ à¤°à¤¿à¤ªà¥à¤°à¥à¤ à¤¨à¤¹à¥à¤)'
+      },
+      en: {
+        nav_dashboard: 'Dashboard',
+        nav_publishers: 'Publishers',
+        nav_report: 'Report',
+        nav_history: 'History',
+        nav_settings: 'Settings',
+        active_month_label: 'Active Month',
+        congregation_label: 'Congregation Name',
+        group_label: 'Group Name',
+        overseer_label: 'Group Overseer Name',
+        servant_label: 'Group Servant Name',
+        secretary_name_label: 'Secretary Name',
+        secretary_wa_label: 'Secretary WhatsApp Number',
+        not_set: 'Not set',
+        month_year_label: 'Month & Year',
+        fifth_reminder: 'Please send the field service report before the 5th of every month.',
+        secretary_submitted_q: 'Have the reports been submitted to the Secretary?',
+        yes_label: 'Yes',
+        no_label: 'No',
+        ok_btn: 'OK',
+        save_btn: 'Save',
+        cancel_btn: 'Cancel',
+        clear_btn: 'Clear',
+        back_btn: 'Back',
+        share_btn: 'Share',
+        copy_link_btn: 'Copy Link',
+        copy_code_btn: 'Copy Code',
+        copied_msg: 'Copied!',
+        dashboard_share_fmt: 'Send {month} {year} Service Report to Secretary',
+        stat_total_publishers: 'Total Publishers',
+        stat_submitted: 'Submitted',
+        stat_pending: 'Pending',
+        stat_part_yes: 'Participated (YES)',
+        stat_part_no: 'Did Not Participate (NO)',
+        stat_aux_pioneers: 'Auxiliary Pioneers',
+        stat_reg_pioneers: 'Regular Pioneers',
+        stat_total_hours: 'Total Hours',
+        stat_total_studies: 'Total Bible Studies',
+        stat_inactive: 'Inactive Publishers',
+        chart_submission_title: 'Report Submission Status',
+        chart_participation_title: 'Participation / Pioneers',
+        add_publisher_btn: 'Add Publisher',
+        edit_publisher_title: 'Edit Publisher',
+        publisher_name_label: 'Publisher Name',
+        phone_optional_label: 'Phone Number (optional)',
+        search_publisher_placeholder: 'Search publisher name...',
+        filter_all: 'All',
+        filter_pending: 'Pending',
+        filter_participated: 'Participated',
+        filter_inactive: 'Inactive (6 mo)',
+        no_publishers_msg: 'No publishers added yet.',
+        no_records_msg: 'No records found.',
+        report_form_title: 'Monthly Service Report',
+        participated_label: 'Participated',
+        aux_pioneer_label: 'Auxiliary Pioneer',
+        reg_pioneer_label: 'Regular Pioneer',
+        hours_label: 'Field Service Hours',
+        bible_studies_label: 'Bible Studies',
+        remarks_label: 'Remarks',
+        remarks_placeholder: 'Optional remarks...',
+        save_report_btn: 'Save Report',
+        report_saved_msg: 'Report saved!',
+        duplicate_report_err: 'A report for this publisher and month already exists. Please edit it in History.',
+        add_pub_first_err: 'Please add publishers first.',
+        all_months_btn: 'All Months',
+        search_history_placeholder: 'Search by name or month...',
+        consolidated_summary_title: 'Consolidated Report Summary',
+        language_section_title: 'Language Selection',
+        group_settings_title: 'Congregation & Group Details',
+        save_settings_btn: 'Save Settings',
+        settings_saved_msg: 'Settings saved!',
+        view_reminder_again_btn: 'View First-Time Reminder Again',
+        reminder_modal_title: 'Important Reminder',
+        reminder_1: 'These reports are confidential; please lock this application if possible, or be careful that no one else views them.',
+        reminder_2: 'You can save your Congregation name and Group name in Settings.',
+        reminder_3: 'Add the names of everyone in your group to enter monthly reports.',
+        reminder_4: 'If you set a PIN, save your recovery code; otherwise you will not be able to reset it if forgotten.',
+        share_section_title: 'Monthly Summary & Sharing',
+        share_detailed_pdf_btn: 'Detailed PDF (WhatsApp)',
+        share_summary_pdf_btn: 'Summary PDF (WhatsApp)',
+        share_text_wa_btn: 'Share Text (WhatsApp)',
+        download_detailed_pdf_btn: 'Download PDF',
+        view_pdf_copy_btn: 'View PDF Copy',
+        print_view_btn: 'Print View',
+        pdf_fallback_msg: 'PDF downloaded. Please open WhatsApp and attach the PDF file to send.',
+        share_this_app_title: 'Share this link',
+        share_app_text: 'Open JW Congregation Group Service Reports using this link:',
+        backup_section_title: 'Backup & Export / Import',
+        export_json_btn: 'Download JSON Backup',
+        import_json_btn: 'Restore JSON',
+        export_csv_btn: 'Export Excel/CSV',
+        import_csv_btn: 'Import CSV',
+        security_section_title: 'Security & Confidentiality',
+        security_desc: 'All congregation, group, publisher, and report data stays privately on this device/browser only. It leaves your device only when you explicitly share or export it.',
+        set_pin_btn: 'Set PIN',
+        remove_pin_btn: 'Remove PIN',
+        pin_locked_status: 'PIN Lock Enabled',
+        pin_unlocked_status: 'Unlocked (No PIN)',
+        pin_4_digit_hint: 'Enter an exact 4-digit numeric PIN.',
+        pin_invalid_err: 'Please enter matching 4-digit numeric PINs.',
+        pin_set_success: 'PIN set successfully!',
+        save_recovery_code_warning: 'Save this recovery code safely. You will need it if you forget your PIN.',
+        pin_removed_msg: 'PIN removed.',
+        enter_pin_prompt: 'Enter your 4-digit PIN to continue.',
+        unlock_btn: 'Unlock',
+        wrong_pin_err: 'Incorrect PIN. Please try again.',
+        forgot_pin_recovery: 'Forgot PIN? Use Recovery Code',
+        enter_recovery_prompt: 'Enter your saved recovery code.',
+        reset_pin_btn: 'Reset PIN',
+        wrong_recovery_err: 'Invalid recovery code.',
+        edit_label: 'Edit',
+        delete_label: 'Delete',
+        confirm_delete_msg: 'Are you sure you want to delete this?',
+        months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+        summary_all_pub: 'All Publishers',
+        summary_inactive: 'Inactive Publishers',
+        summary_pub_studies: 'Publishers â Bible Studies',
+        summary_aux_line: 'Auxiliary Pioneers â Hours â Bible Studies',
+        summary_reg_line: 'Regular Pioneers â Hours â Bible Studies',
+        pending_list_title: 'Pending Publishers',
+        inactive_list_title: 'Inactive Publishers (No report in last 6 months)'
+      }
+    };
+
+    const EN_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+    /* =====================================================================
+       STATE & LOCALSTORAGE PERSISTENCE
+       Starts COMPLETELY EMPTY on first open!
+       ===================================================================== */
+    const STORAGE_KEY = 'jw_cong_group_service_reports_v1';
+
+    function getCurrentMonthKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function createEmptyState() {
+      return {
+        lang: 'te',
+        firstTimeSeen: false,
+        settings: {
+          congregationName: '',
+          groupName: '',
+          overseerName: '',
+          servantName: '',
+          secretaryName: '',
+          secretaryWhatsApp: ''
+        },
+        publishers: [],   // { id, name, phone, createdAt }
+        reports: [],      // { id, publisherId, month, participated, auxPioneer, regPioneer, hours, studies, remarks, updatedAt }
+        dismissedFifth: {},      // { "2026-12": true }
+        secretaryStatus: {},     // { "2026-12": "yes" | "dismissed" }
+        security: {
+          pinHash: null,
+          recoveryHash: null
+        }
+      };
+    }
+
+    let state = loadState();
+    let activeMonth = getCurrentMonthKey();
+    let shareMonth = activeMonth;
+    let currentPubFilter = 'all';
+    let currentView = 'dashboard';
+    let chartSubmission = null;
+    let chartParticipation = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createEmptyState();
+        const parsed = JSON.parse(raw);
+        return { ...createEmptyState(), ...parsed };
+      } catch {
+        return createEmptyState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage error: ' + e.message);
+      }
+    }
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    function formatMonthLabel(monthKey, useEnglish = false) {
+      const [y, m] = monthKey.split('-').map(Number);
+      const names = useEnglish ? EN_MONTHS : t('months');
+      return `${names[m - 1]} ${y}`;
+    }
+
+    function getMonthNameOnly(monthKey, useEnglish = false) {
+      const [, m] = monthKey.split('-').map(Number);
+      return (useEnglish ? EN_MONTHS : t('months'))[m - 1];
+    }
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function showToast(msg, duration = 3000) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), duration);
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta);
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    /* =====================================================================
+       CALCULATIONS
+       ===================================================================== */
+    function getLast6Months(refMonthKey) {
+      const [y, m] = refMonthKey.split('-').map(Number);
+      const arr = [];
+      for (let i = 0; i < 6; i++) {
+        const d = new Date(y, m - 1 - i, 1);
+        arr.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+      }
+      return arr;
+    }
+
+    function getInactivePublishers(refMonthKey) {
+      const months6 = new Set(getLast6Months(refMonthKey));
+      return state.publishers.filter(pub => {
+        const hasReport = state.reports.some(r => r.publisherId === pub.id && months6.has(r.month));
+        return !hasReport;
+      });
+    }
+
+    function computeMonthStats(monthKey) {
+      const reports = state.reports.filter(r => r.month === monthKey);
+      const reportedIds = new Set(reports.map(r => r.publisherId));
+      const totalPublishers = state.publishers.length;
+      const submitted = reports.length;
+      const pendingPublishers = state.publishers.filter(p => !reportedIds.has(p.id));
+      const participatedYes = reports.filter(r => r.participated === 'YES');
+      const participatedNo = reports.filter(r => r.participated === 'NO');
+      const auxReports = reports.filter(r => r.auxPioneer === 'YES');
+      const regReports = reports.filter(r => r.regPioneer === 'YES');
+      const pubOnlyReports = reports.filter(r => r.auxPioneer !== 'YES' && r.regPioneer !== 'YES');
+
+      const totalHours = reports.reduce((s, r) => s + (Number(r.hours) || 0), 0);
+      const totalStudies = reports.reduce((s, r) => s + (Number(r.studies) || 0), 0);
+      const pubOnlyStudies = pubOnlyReports.reduce((s, r) => s + (Number(r.studies) || 0), 0);
+      const auxHours = auxReports.reduce((s, r) => s + (Number(r.hours) || 0), 0);
+      const auxStudies = auxReports.reduce((s, r) => s + (Number(r.studies) || 0), 0);
+      const regHours = regReports.reduce((s, r) => s + (Number(r.hours) || 0), 0);
+      const regStudies = regReports.reduce((s, r) => s + (Number(r.studies) || 0), 0);
+
+      const inactivePublishers = getInactivePublishers(monthKey);
+
+      return {
+        monthKey,
+        reports,
+        totalPublishers,
+        submitted,
+        pending: pendingPublishers.length,
+        pendingPublishers,
+        partYes: participatedYes.length,
+        partNo: participatedNo.length,
+        partYesIds: new Set(participatedYes.map(r => r.publisherId)),
+        auxCount: auxReports.length,
+        regCount: regReports.length,
+        pubOnlyCount: pubOnlyReports.length,
+        totalHours,
+        totalStudies,
+        pubOnlyStudies,
+        auxHours,
+        auxStudies,
+        regHours,
+        regStudies,
+        inactive: inactivePublishers.length,
+        inactivePublishers
+      };
+    }
+
+    /* =====================================================================
+       I18N APPLY & NAVIGATION
+       ===================================================================== */
+    function applyLanguage() {
+      document.documentElement.lang = state.lang;
+      document.body.className = `lang-${state.lang} min-h-screen flex flex-col`;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+      });
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === state.lang;
+        btn.className = `lang-btn py-2.5 px-3 rounded-xl border text-sm font-semibold transition ${
+          active ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+        }`;
+      });
+
+      renderAll();
+    }
+
+    function switchView(view) {
+      currentView = view;
+      ['dashboard', 'publishers', 'report', 'history', 'settings'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = `nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+          active ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+        }`;
+      });
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = `mob-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-medium ${
+          active ? 'text-indigo-700 bg-indigo-50' : 'text-slate-500'
+        }`;
+      });
+      renderAll();
+    }
+
+    /* =====================================================================
+       RENDERING
+       ===================================================================== */
+    function renderAll() {
+      const mLabel = formatMonthLabel(activeMonth);
+      document.getElementById('sidebar-active-month').textContent = mLabel;
+      document.getElementById('mobile-active-month').textContent = mLabel;
+      document.getElementById('active-month-picker').value = activeMonth;
+      document.getElementById('share-month-picker').value = shareMonth;
+
+      renderDashboard();
+      renderPublishers();
+      renderReportFormDropdown();
+      renderHistory();
+      renderSettings();
+    }
+
+    function renderDashboard() {
+      const stats = computeMonthStats(activeMonth);
+      document.getElementById('dash-cong-name').textContent = state.settings.congregationName || t('not_set');
+      document.getElementById('dash-group-name').textContent = state.settings.groupName || t('not_set');
+
+      const roles = [];
+      if (state.settings.overseerName) roles.push(`${t('overseer_label')}: ${state.settings.overseerName}`);
+      if (state.settings.servantName) roles.push(`${t('servant_label')}: ${state.settings.servantName}`);
+      document.getElementById('dash-small-roles').textContent = roles.join('  â¢  ');
+
+      // 5th-of-month reminder banner (per month)
+      document.getElementById('fifth-reminder-banner').classList.toggle('hidden', !!state.dismissedFifth[activeMonth]);
+
+      // Secretary notification banner (per month)
+      document.getElementById('secretary-prompt-banner').classList.toggle('hidden', !!state.secretaryStatus[activeMonth]);
+
+      // Single dynamic share button
+      const [y] = activeMonth.split('-');
+      const mName = getMonthNameOnly(activeMonth);
+      document.getElementById('dashboard-share-text').textContent = t('dashboard_share_fmt').replace('{month}', mName).replace('{year}', y);
+
+      // Stats
+      document.getElementById('stat-total-pub').textContent = stats.totalPublishers;
+      document.getElementById('stat-submitted').textContent = stats.submitted;
+      document.getElementById('stat-pending').textContent = stats.pending;
+      document.getElementById('stat-part-yes').textContent = stats.partYes;
+      document.getElementById('stat-part-no').textContent = stats.partNo;
+      document.getElementById('stat-aux').textContent = stats.auxCount;
+      document.getElementById('stat-reg').textContent = stats.regCount;
+      document.getElementById('stat-hours').textContent = stats.totalHours;
+      document.getElementById('stat-studies').textContent = stats.totalStudies;
+      document.getElementById('stat-inactive').textContent = stats.inactive;
+
+      // Charts
+      try {
+        const subCtx = document.getElementById('chart-submission').getContext('2d');
+        if (chartSubmission) chartSubmission.destroy();
+        chartSubmission = new Chart(subCtx, {
+          type: 'doughnut',
+          data: {
+            labels: [t('stat_submitted'), t('stat_pending')],
+            datasets: [{
+              data: [stats.submitted, stats.pending],
+              backgroundColor: ['#059669', '#f59e0b'],
+              borderWidth: 0
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+
+        const partCtx = document.getElementById('chart-participation').getContext('2d');
+        if (chartParticipation) chartParticipation.destroy();
+        chartParticipation = new Chart(partCtx, {
+          type: 'bar',
+          data: {
+            labels: [t('stat_part_yes'), t('stat_aux_pioneers'), t('stat_reg_pioneers'), t('stat_inactive')],
+            datasets: [{
+              data: [stats.partYes, stats.auxCount, stats.regCount, stats.inactive],
+              backgroundColor: ['#4f46e5', '#0284c7', '#9333ea', '#e11d48'],
+              borderRadius: 8
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+        });
+      } catch {}
+    }
+
+    function renderPublishers() {
+      const stats = computeMonthStats(activeMonth);
+      const search = (document.getElementById('pub-search-input').value || '').toLowerCase();
+
+      const pendingSet = new Set(stats.pendingPublishers.map(p => p.id));
+      const inactiveSet = new Set(stats.inactivePublishers.map(p => p.id));
+
+      document.getElementById('pf-all').textContent = `${t('filter_all')} (${stats.totalPublishers})`;
+      document.getElementById('pf-pending').textContent = `${t('filter_pending')} (${stats.pending})`;
+      document.getElementById('pf-participated').textContent = `${t('filter_participated')} (${stats.partYes})`;
+      document.getElementById('pf-inactive').textContent = `${t('filter_inactive')} (${stats.inactive})`;
+
+      document.querySelectorAll('.pub-filter-btn').forEach(btn => {
+        const active = btn.dataset.pubfilter === currentPubFilter;
+        btn.className = `pub-filter-btn px-4 py-2 rounded-xl text-sm font-semibold shrink-0 transition ${
+          active ? 'bg-indigo-700 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+        }`;
+      });
+
+      let list = [...state.publishers];
+      if (currentPubFilter === 'pending') list = list.filter(p => pendingSet.has(p.id));
+      else if (currentPubFilter === 'participated') list = list.filter(p => stats.partYesIds.has(p.id));
+      else if (currentPubFilter === 'inactive') list = list.filter(p => inactiveSet.has(p.id));
+
+      if (search) list = list.filter(p => p.name.toLowerCase().includes(search));
+      list.sort((a, b) => a.name.localeCompare(b.name));
+
+      const container = document.getElementById('publishers-list');
+      if (!list.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200">${t('no_publishers_msg')}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(p => {
+        const isPending = pendingSet.has(p.id);
+        const isInactive = inactiveSet.has(p.id);
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0 cursor-pointer flex-1" onclick="openPublisherHistory('${p.id}')">
+              <div class="font-semibold text-slate-900 truncate">${escapeHtml(p.name)}</div>
+              <div class="text-xs text-slate-500 flex flex-wrap gap-2 mt-0.5">
+                ${p.phone ? `<span>${escapeHtml(p.phone)}</span>` : ''}
+                ${isPending ? `<span class="text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full font-medium">${t('filter_pending')}</span>` : `<span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-medium">${t('stat_submitted')}</span>`}
+                ${isInactive ? `<span class="text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full font-medium">${t('stat_inactive')}</span>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openEditPublisher('${p.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">${t('edit_label')}</button>
+              <button onclick="deletePublisher('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700">${t('delete_label')}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderReportFormDropdown() {
+      const sel = document.getElementById('rf-publisher');
+      const prev = sel.value;
+      sel.innerHTML = state.publishers
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`)
+        .join('');
+      if (prev && state.publishers.some(p => p.id === prev)) sel.value = prev;
+      if (!document.getElementById('rf-month').value) {
+        document.getElementById('rf-month').value = activeMonth;
+      }
+      document.getElementById('report-form-subtitle').textContent =
+        `${t('congregation_label')}: ${state.settings.congregationName || t('not_set')} â¢ ${t('group_label')}: ${state.settings.groupName || t('not_set')}`;
+    }
+
+    function renderHistory() {
+      const monthFilter = document.getElementById('history-month-filter').value;
+      const search = (document.getElementById('history-search-input').value || '').toLowerCase();
+      const pubMap = Object.fromEntries(state.publishers.map(p => [p.id, p]));
+
+      let list = [...state.reports];
+      if (monthFilter) list = list.filter(r => r.month === monthFilter);
+      if (search) {
+        list = list.filter(r => {
+          const name = (pubMap[r.publisherId]?.name || '').toLowerCase();
+          return name.includes(search) || r.month.includes(search) || (r.remarks || '').toLowerCase().includes(search);
+        });
+      }
+      list.sort((a, b) => b.month.localeCompare(a.month));
+
+      // Consolidated summary
+      const totalH = list.reduce((s, r) => s + (Number(r.hours) || 0), 0);
+      const totalSt = list.reduce((s, r) => s + (Number(r.studies) || 0), 0);
+      const totalYes = list.filter(r => r.participated === 'YES').length;
+      document.getElementById('consolidated-summary-grid').innerHTML = `
+        <div class="bg-slate-50 rounded-xl p-3"><div class="text-xs text-slate-500">${t('stat_submitted')}</div><div class="text-lg font-bold">${list.length}</div></div>
+        <div class="bg-slate-50 rounded-xl p-3"><div class="text-xs text-slate-500">${t('stat_part_yes')}</div><div class="text-lg font-bold">${totalYes}</div></div>
+        <div class="bg-slate-50 rounded-xl p-3"><div class="text-xs text-slate-500">${t('stat_total_hours')}</div><div class="text-lg font-bold">${totalH}</div></div>
+        <div class="bg-slate-50 rounded-xl p-3"><div class="text-xs text-slate-500">${t('stat_total_studies')}</div><div class="text-lg font-bold">${totalSt}</div></div>
+      `;
+
+      const container = document.getElementById('history-list');
+      if (!list.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200">${t('no_records_msg')}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(r => {
+        const name = pubMap[r.publisherId]?.name || 'Unknown';
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <div class="font-semibold text-slate-900">${escapeHtml(name)} <span class="text-xs font-normal text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full ml-1">${formatMonthLabel(r.month)}</span></div>
+              <div class="text-xs text-slate-600 mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                <span>${t('participated_label')}: <b>${r.participated === 'YES' ? t('yes_label') : t('no_label')}</b></span>
+                <span>${t('hours_label')}: <b>${r.hours || 0}</b></span>
+                <span>${t('bible_studies_label')}: <b>${r.studies || 0}</b></span>
+                ${r.remarks ? `<span>${t('remarks_label')}: ${escapeHtml(r.remarks)}</span>` : ''}
+              </div>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="editReport('${r.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">${t('edit_label')}</button>
+              <button onclick="deleteReport('${r.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700">${t('delete_label')}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSettings() {
+      document.getElementById('set-cong-name').value = state.settings.congregationName || '';
+      document.getElementById('set-group-name').value = state.settings.groupName || '';
+      document.getElementById('set-overseer-name').value = state.settings.overseerName || '';
+      document.getElementById('set-servant-name').value = state.settings.servantName || '';
+      document.getElementById('set-sec-name').value = state.settings.secretaryName || '';
+      document.getElementById('set-sec-wa').value = state.settings.secretaryWhatsApp || '';
+      document.getElementById('app-public-link').value = window.location.href;
+
+      // Summary preview box (ONLY place with pioneer counts)
+      const s = computeMonthStats(shareMonth);
+      document.getElementById('summary-preview-box').innerHTML = `
+        <div class="font-bold text-indigo-800 mb-1">${formatMonthLabel(shareMonth)} â ${escapeHtml(state.settings.congregationName || t('not_set'))} / ${escapeHtml(state.settings.groupName || t('not_set'))}</div>
+        <div>${t('summary_all_pub')}: <b>${s.totalPublishers}</b></div>
+        <div>${t('summary_inactive')}: <b>${s.inactive}</b></div>
+        <div>${t('summary_pub_studies')}: <b>${s.pubOnlyCount} â ${s.pubOnlyStudies}</b></div>
+        <div>${t('summary_aux_line')}: <b>${s.auxCount} â ${s.auxHours} â ${s.auxStudies}</b></div>
+        <div>${t('summary_reg_line')}: <b>${s.regCount} â ${s.regHours} â ${s.regStudies}</b></div>
+      `;
+
+      // Security status
+      const hasPin = !!state.security.pinHash;
+      const badge = document.getElementById('pin-status-badge');
+      badge.textContent = hasPin ? t('pin_locked_status') : t('pin_unlocked_status');
+      badge.className = `text-xs font-semibold px-3 py-1.5 rounded-full ${hasPin ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}`;
+      document.getElementById('remove-pin-btn').classList.toggle('hidden', !hasPin);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    /* =====================================================================
+       PUBLISHERS CRUD
+       ===================================================================== */
+    window.openEditPublisher = function(id) {
+      const p = state.publishers.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('pub-modal-title').textContent = t('edit_publisher_title');
+      document.getElementById('pub-edit-id').value = p.id;
+      document.getElementById('pub-name-input').value = p.name;
+      document.getElementById('pub-phone-input').value = p.phone || '';
+      document.getElementById('pub-modal').classList.remove('hidden');
+      document.getElementById('pub-modal').classList.add('flex');
+    };
+
+    window.deletePublisher = function(id) {
+      if (!confirm(t('confirm_delete_msg'))) return;
+      state.publishers = state.publishers.filter(p => p.id !== id);
+      state.reports = state.reports.filter(r => r.publisherId !== id);
+      saveState();
+      renderAll();
+    };
+
+    window.openPublisherHistory = function(id) {
+      const p = state.publishers.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('pub-hist-name').textContent = p.name;
+      const list = state.reports.filter(r => r.publisherId === id).sort((a, b) => b.month.localeCompare(a.month));
+      document.getElementById('pub-hist-list').innerHTML = list.length ? list.map(r => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm">
+          <div class="font-bold text-indigo-800">${formatMonthLabel(r.month)}</div>
+          <div class="text-xs text-slate-600 mt-1 flex flex-wrap gap-3">
+            <span>${t('participated_label')}: <b>${r.participated}</b></span>
+            <span>${t('hours_label')}: <b>${r.hours || 0}</b></span>
+            <span>${t('bible_studies_label')}: <b>${r.studies || 0}</b></span>
+            ${r.remarks ? `<span>${t('remarks_label')}: ${escapeHtml(r.remarks)}</span>` : ''}
+          </div>
+        </div>
+      `).join('') : `<div class="text-sm text-slate-500 text-center py-6">${t('no_records_msg')}</div>`;
+      document.getElementById('pub-history-modal').classList.remove('hidden');
+      document.getElementById('pub-history-modal').classList.add('flex');
+    };
+
+    /* =====================================================================
+       REPORTS CRUD
+       ===================================================================== */
+    window.editReport = function(id) {
+      const r = state.reports.find(x => x.id === id);
+      if (!r) return;
+      switchView('report');
+      document.getElementById('rf-edit-id').value = r.id;
+      document.getElementById('rf-publisher').value = r.publisherId;
+      document.getElementById('rf-month').value = r.month;
+      document.getElementById('rf-participated').value = r.participated;
+      document.getElementById('rf-aux').value = r.auxPioneer;
+      document.getElementById('rf-reg').value = r.regPioneer;
+      document.getElementById('rf-hours').value = r.hours || 0;
+      document.getElementById('rf-studies').value = r.studies || 0;
+      document.getElementById('rf-remarks').value = r.remarks || '';
+    };
+
+    window.deleteReport = function(id) {
+      if (!confirm(t('confirm_delete_msg'))) return;
+      state.reports = state.reports.filter(r => r.id !== id);
+      saveState();
+      renderAll();
+    };
+
+    /* =====================================================================
+       PDF GENERATION & SHARING
+       ===================================================================== */
+    function buildDetailedPdfDoc(monthKey) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const stats = computeMonthStats(monthKey);
+      const pubMap = Object.fromEntries(state.publishers.map(p => [p.id, p.name]));
+
+      doc.setFontSize(15);
+      doc.text(`${state.settings.congregationName || 'Congregation'} - ${state.settings.groupName || 'Group'}`, 14, 16);
+      doc.setFontSize(11);
+      doc.text(`Service Reports: ${formatMonthLabel(monthKey, true)}`, 14, 23);
+      doc.setFontSize(8.5);
+      const rolesLine = [
+        state.settings.overseerName ? `Group Overseer: ${state.settings.overseerName}` : '',
+        state.settings.servantName ? `Group Servant: ${state.settings.servantName}` : ''
+      ].filter(Boolean).join('   |   ');
+      if (rolesLine) doc.text(rolesLine, 14, 29);
+
+      // Detailed table WITHOUT pioneer counts
+      const rows = stats.reports
+        .slice()
+        .sort((a, b) => (pubMap[a.publisherId] || '').localeCompare(pubMap[b.publisherId] || ''))
+        .map((r, i) => [
+          i + 1,
+          pubMap[r.publisherId] || 'Unknown',
+          r.participated,
+          r.hours || 0,
+          r.studies || 0,
+          r.remarks || ''
+        ]);
+
+      doc.autoTable({
+        startY: rolesLine ? 34 : 29,
+        head: [['#', 'Publisher Name', 'Participated', 'Hours', 'Bible Studies', 'Remarks']],
+        body: rows.length ? rows : [['-', 'No reports', '-', '-', '-', '-']],
+        styles: { fontSize: 9 },
+        headStyles: { fillColor: [55, 48, 163] }
+      });
+
+      let y = doc.lastAutoTable.finalY + 10;
+      doc.setFontSize(10);
+      doc.text(`Pending Publishers (${stats.pending}):`, 14, y);
+      y += 6;
+      doc.setFontSize(8.5);
+      const pendingNames = stats.pendingPublishers.map(p => p.name).join(', ') || 'None';
+      const pLines = doc.splitTextToSize(pendingNames, 180);
+      doc.text(pLines, 14, y);
+      y += pLines.length * 5 + 6;
+
+      doc.setFontSize(10);
+      doc.text(`Inactive Publishers - Last 6 Months (${stats.inactive}):`, 14, y);
+      y += 6;
+      doc.setFontSize(8.5);
+      const inactiveNames = stats.inactivePublishers.map(p => p.name).join(', ') || 'None';
+      const iLines = doc.splitTextToSize(inactiveNames, 180);
+      doc.text(iLines, 14, y);
+
+      return doc;
+    }
+
+    function buildSummaryPdfDoc(monthKey) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const s = computeMonthStats(monthKey);
+
+      doc.setFontSize(16);
+      doc.text(`${state.settings.congregationName || 'Congregation'} - ${state.settings.groupName || 'Group'}`, 14, 18);
+      doc.setFontSize(12);
+      doc.text(`Monthly Service Report Summary: ${formatMonthLabel(monthKey, true)}`, 14, 26);
+
+      const rows = [
+        ['All Publishers', `${s.totalPublishers}`],
+        ['Inactive Publishers', `${s.inactive}`],
+        ['Publishers - Bible Studies', `${s.pubOnlyCount} - ${s.pubOnlyStudies}`],
+        ['Auxiliary Pioneers - Hours - Bible Studies', `${s.auxCount} - ${s.auxHours} - ${s.auxStudies}`],
+        ['Regular Pioneers - Hours - Bible Studies', `${s.regCount} - ${s.regHours} - ${s.regStudies}`]
+      ];
+
+      doc.autoTable({
+        startY: 34,
+        head: [['Category', 'Count / Totals']],
+        body: rows,
+        styles: { fontSize: 11, cellPadding: 5 },
+        headStyles: { fillColor: [15, 118, 110] }
+      });
+
+      return doc;
+    }
+
+    async function sharePdfFile(doc, filename, shareText, monthKey) {
+      const blob = doc.output('blob');
+      const file = new File([blob], filename, { type: 'application/pdf' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], text: shareText });
+          state.secretaryStatus[monthKey] = 'yes';
+          saveState();
+          renderDashboard();
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // Fallback: download PDF and show instructions
+      doc.save(filename);
+      state.secretaryStatus[monthKey] = 'yes';
+      saveState();
+      renderDashboard();
+      showToast(t('pdf_fallback_msg'), 5000);
+    }
+
+    function openPdfCopyViewer(monthKey) {
+      const stats = computeMonthStats(monthKey);
+      const pubMap = Object.fromEntries(state.publishers.map(p => [p.id, p.name]));
+      const rowsHtml = stats.reports.map((r, i) => `
+        <tr class="border-b border-slate-200">
+          <td class="py-2 px-2">${i + 1}</td>
+          <td class="py-2 px-2 font-medium">${escapeHtml(pubMap[r.publisherId] || 'Unknown')}</td>
+          <td class="py-2 px-2">${r.participated}</td>
+          <td class="py-2 px-2">${r.hours || 0}</td>
+          <td class="py-2 px-2">${r.studies || 0}</td>
+          <td class="py-2 px-2">${escapeHtml(r.remarks || '')}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('print-area').innerHTML = `
+        <div class="a4-page">
+          <h2 class="text-xl font-bold text-slate-900">${escapeHtml(state.settings.congregationName || t('not_set'))} â ${escapeHtml(state.settings.groupName || t('not_set'))}</h2>
+          <p class="text-sm font-semibold text-indigo-800 mt-1">${formatMonthLabel(monthKey)}</p>
+          <p class="text-xs text-slate-500 mt-1">
+            ${state.settings.overseerName ? `${t('overseer_label')}: ${escapeHtml(state.settings.overseerName)}` : ''}
+            ${state.settings.servantName ? `  â¢  ${t('servant_label')}: ${escapeHtml(state.settings.servantName)}` : ''}
+          </p>
+          <table class="w-full text-left text-xs mt-5 border border-slate-200">
+            <thead class="bg-slate-100">
+              <tr>
+                <th class="py-2 px-2">#</th>
+                <th class="py-2 px-2">${t('publisher_name_label')}</th>
+                <th class="py-2 px-2">${t('participated_label')}</th>
+                <th class="py-2 px-2">${t('hours_label')}</th>
+                <th class="py-2 px-2">${t('bible_studies_label')}</th>
+                <th class="py-2 px-2">${t('remarks_label')}</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml || `<tr><td colspan="6" class="py-4 text-center text-slate-500">${t('no_records_msg')}</td></tr>`}</tbody>
+          </table>
+          <div class="mt-6 text-xs space-y-2">
+            <div><b>${t('pending_list_title')} (${stats.pending}):</b> ${stats.pendingPublishers.map(p => escapeHtml(p.name)).join(', ') || '-'}</div>
+            <div><b>${t('inactive_list_title')} (${stats.inactive}):</b> ${stats.inactivePublishers.map(p => escapeHtml(p.name)).join(', ') || '-'}</div>
+          </div>
+        </div>
+        <div class="a4-page">
+          <h2 class="text-xl font-bold text-slate-900">${escapeHtml(state.settings.congregationName || t('not_set'))} â ${escapeHtml(state.settings.groupName || t('not_set'))}</h2>
+          <p class="text-sm font-semibold text-teal-800 mt-1">${formatMonthLabel(monthKey)} â ${t('share_section_title')}</p>
+          <div class="mt-6 space-y-3 text-sm">
+            <div class="p-3 bg-slate-50 rounded-lg border">${t('summary_all_pub')}: <b>${stats.totalPublishers}</b></div>
+            <div class="p-3 bg-slate-50 rounded-lg border">${t('summary_inactive')}: <b>${stats.inactive}</b></div>
+            <div class="p-3 bg-slate-50 rounded-lg border">${t('summary_pub_studies')}: <b>${stats.pubOnlyCount} â ${stats.pubOnlyStudies}</b></div>
+            <div class="p-3 bg-slate-50 rounded-lg border">${t('summary_aux_line')}: <b>${stats.auxCount} â ${stats.auxHours} â ${stats.auxStudies}</b></div>
+            <div class="p-3 bg-slate-50 rounded-lg border">${t('summary_reg_line')}: <b>${stats.regCount} â ${stats.regHours} â ${stats.regStudies}</b></div>
+          </div>
+        </div>
+      `;
+      document.getElementById('pdf-viewer-modal').classList.remove('hidden');
+      document.getElementById('pdf-viewer-modal').classList.add('flex');
+    }
+
+    /* =====================================================================
+       EVENT LISTENERS
+       ===================================================================== */
+    function bindEvents() {
+      // Navigation
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.nav));
+      });
+
+      // Language switch
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lang = btn.dataset.lang;
+          saveState();
+          applyLanguage();
+        });
+      });
+
+      // Month pickers
+      document.getElementById('active-month-picker').addEventListener('change', e => {
+        if (e.target.value) { activeMonth = e.target.value; renderAll(); }
+      });
+      document.getElementById('share-month-picker').addEventListener('change', e => {
+        if (e.target.value) { shareMonth = e.target.value; renderSettings(); }
+      });
+
+      // First-time reminder
+      document.getElementById('first-time-ok-btn').addEventListener('click', () => {
+        state.firstTimeSeen = true;
+        saveState();
+        document.getElementById('first-time-modal').classList.add('hidden');
+        document.getElementById('first-time-modal').classList.remove('flex');
+      });
+      document.getElementById('view-reminder-again-btn').addEventListener('click', () => {
+        document.getElementById('first-time-modal').classList.remove('hidden');
+        document.getElementById('first-time-modal').classList.add('flex');
+      });
+
+      // 5th reminder dismiss
+      document.getElementById('dismiss-fifth-btn').addEventListener('click', () => {
+        state.dismissedFifth[activeMonth] = true;
+        saveState();
+        renderDashboard();
+      });
+
+      // Secretary notification
+      document.getElementById('sec-yes-btn').addEventListener('click', () => {
+        shareMonth = activeMonth;
+        switchView('settings');
+        document.getElementById('share-summary-section').scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('sec-no-btn').addEventListener('click', () => {
+        document.getElementById('rf-month').value = activeMonth;
+        switchView('report');
+      });
+      document.getElementById('dismiss-sec-btn').addEventListener('click', () => {
+        state.secretaryStatus[activeMonth] = 'dismissed';
+        saveState();
+        renderDashboard();
+      });
+
+      // Dashboard single share button
+      document.getElementById('dashboard-share-btn').addEventListener('click', () => {
+        shareMonth = activeMonth;
+        switchView('settings');
+        document.getElementById('share-summary-section').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // Publishers
+      document.getElementById('open-add-pub-btn').addEventListener('click', () => {
+        document.getElementById('pub-modal-title').textContent = t('add_publisher_btn');
+        document.getElementById('pub-edit-id').value = '';
+        document.getElementById('pub-name-input').value = '';
+        document.getElementById('pub-phone-input').value = '';
+        document.getElementById('pub-modal').classList.remove('hidden');
+        document.getElementById('pub-modal').classList.add('flex');
+      });
+      document.getElementById('close-pub-modal-btn').addEventListener('click', () => {
+        document.getElementById('pub-modal').classList.add('hidden');
+        document.getElementById('pub-modal').classList.remove('flex');
+      });
+      document.getElementById('close-pub-hist-btn').addEventListener('click', () => {
+        document.getElementById('pub-history-modal').classList.add('hidden');
+        document.getElementById('pub-history-modal').classList.remove('flex');
+      });
+      document.getElementById('pub-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('pub-edit-id').value;
+        const name = document.getElementById('pub-name-input').value.trim();
+        const phone = document.getElementById('pub-phone-input').value.trim();
+        if (!name) return;
+        if (id) {
+          const p = state.publishers.find(x => x.id === id);
+          if (p) { p.name = name; p.phone = phone; }
+        } else {
+          state.publishers.push({ id: uid(), name, phone, createdAt: Date.now() });
+        }
+        saveState();
+        document.getElementById('pub-modal').classList.add('hidden');
+        document.getElementById('pub-modal').classList.remove('flex');
+        renderAll();
+      });
+      document.querySelectorAll('.pub-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => { currentPubFilter = btn.dataset.pubfilter; renderPublishers(); });
+      });
+      document.getElementById('pub-search-input').addEventListener('input', renderPublishers);
+
+      // Monthly Report Form
+      document.getElementById('monthly-report-form').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!state.publishers.length) { showToast(t('add_pub_first_err')); return; }
+        const editId = document.getElementById('rf-edit-id').value;
+        const publisherId = document.getElementById('rf-publisher').value;
+        const month = document.getElementById('rf-month').value;
+        const participated = document.getElementById('rf-participated').value;
+        const auxPioneer = document.getElementById('rf-aux').value;
+        const regPioneer = document.getElementById('rf-reg').value;
+        const hours = Number(document.getElementById('rf-hours').value) || 0;
+        const studies = Number(document.getElementById('rf-studies').value) || 0;
+        const remarks = document.getElementById('rf-remarks').value.trim();
+
+        const dup = state.reports.find(r => r.publisherId === publisherId && r.month === month && r.id !== editId);
+        if (dup) { showToast(t('duplicate_report_err'), 4000); return; }
+
+        if (editId) {
+          const r = state.reports.find(x => x.id === editId);
+          if (r) Object.assign(r, { publisherId, month, participated, auxPioneer, regPioneer, hours, studies, remarks, updatedAt: Date.now() });
+        } else {
+          state.reports.push({ id: uid(), publisherId, month, participated, auxPioneer, regPioneer, hours, studies, remarks, updatedAt: Date.now() });
+        }
+        saveState();
+        document.getElementById('monthly-report-form').reset();
+        document.getElementById('rf-edit-id').value = '';
+        document.getElementById('rf-month').value = activeMonth;
+        showToast(t('report_saved_msg'));
+        renderAll();
+      });
+      document.getElementById('rf-reset-btn').addEventListener('click', () => {
+        document.getElementById('monthly-report-form').reset();
+        document.getElementById('rf-edit-id').value = '';
+        document.getElementById('rf-month').value = activeMonth;
+      });
+
+      // History
+      document.getElementById('history-month-filter').addEventListener('change', renderHistory);
+      document.getElementById('history-all-months-btn').addEventListener('click', () => {
+        document.getElementById('history-month-filter').value = '';
+        renderHistory();
+      });
+      document.getElementById('history-search-input').addEventListener('input', renderHistory);
+
+      // Settings Form
+      document.getElementById('settings-form').addEventListener('submit', e => {
+        e.preventDefault();
+        state.settings.congregationName = document.getElementById('set-cong-name').value.trim();
+        state.settings.groupName = document.getElementById('set-group-name').value.trim();
+        state.settings.overseerName = document.getElementById('set-overseer-name').value.trim();
+        state.settings.servantName = document.getElementById('set-servant-name').value.trim();
+        state.settings.secretaryName = document.getElementById('set-sec-name').value.trim();
+        state.settings.secretaryWhatsApp = document.getElementById('set-sec-wa').value.trim();
+        saveState();
+        showToast(t('settings_saved_msg'));
+        renderAll();
+      });
+
+      // Sharing & PDFs
+      document.getElementById('share-detailed-wa-btn').addEventListener('click', () => {
+        const doc = buildDetailedPdfDoc(shareMonth);
+        // EXACT required share text with NO extra text:
+        const shareText = `Hi brother kindly find ${formatMonthLabel(shareMonth, true)} service reports`;
+        sharePdfFile(doc, `Service_Reports_${shareMonth}.pdf`, shareText, shareMonth);
+      });
+      document.getElementById('share-summary-wa-btn').addEventListener('click', () => {
+        const doc = buildSummaryPdfDoc(shareMonth);
+        const shareText = `Summary - ${formatMonthLabel(shareMonth, true)}`;
+        sharePdfFile(doc, `Service_Summary_${shareMonth}.pdf`, shareText, shareMonth);
+      });
+      document.getElementById('share-summary-text-btn').addEventListener('click', () => {
+        const s = computeMonthStats(shareMonth);
+        const msg = [
+          `${state.settings.congregationName || ''} - ${state.settings.groupName || ''}`,
+          `${formatMonthLabel(shareMonth)}`,
+          `${t('summary_all_pub')}: ${s.totalPublishers}`,
+          `${t('summary_inactive')}: ${s.inactive}`,
+          `${t('summary_pub_studies')}: ${s.pubOnlyCount} â ${s.pubOnlyStudies}`,
+          `${t('summary_aux_line')}: ${s.auxCount} â ${s.auxHours} â ${s.auxStudies}`,
+          `${t('summary_reg_line')}: ${s.regCount} â ${s.regHours} â ${s.regStudies}`
+        ].join('\n');
+        const waNum = (state.settings.secretaryWhatsApp || '').replace(/\D/g, '');
+        const url = waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank');
+      });
+      document.getElementById('download-detailed-pdf-btn').addEventListener('click', () => {
+        buildDetailedPdfDoc(shareMonth).save(`Service_Reports_${shareMonth}.pdf`);
+      });
+      document.getElementById('view-pdf-copy-btn').addEventListener('click', () => openPdfCopyViewer(shareMonth));
+      document.getElementById('print-view-btn').addEventListener('click', () => {
+        openPdfCopyViewer(shareMonth);
+        setTimeout(() => window.print(), 200);
+      });
+      document.getElementById('modal-print-btn').addEventListener('click', () => window.print());
+      document.getElementById('close-pdf-viewer-btn').addEventListener('click', () => {
+        document.getElementById('pdf-viewer-modal').classList.add('hidden');
+        document.getElementById('pdf-viewer-modal').classList.remove('flex');
+      });
+
+      // Share This App Link
+      document.getElementById('copy-app-link-btn').addEventListener('click', () => {
+        copyTextFallback(window.location.href);
+        showToast(t('copied_msg'));
+      });
+      document.getElementById('share-app-wa-btn').addEventListener('click', () => {
+        const text = `${t('share_app_text')} ${window.location.href}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+      });
+
+      // Backup / Restore JSON
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `JW_Service_Reports_Backup_${getCurrentMonthKey()}.json`;
+        a.click();
+      });
+      document.getElementById('import-json-input').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            state = { ...createEmptyState(), ...imported };
+            saveState();
+            applyLanguage();
+            showToast(t('settings_saved_msg'));
+          } catch {
+            showToast('Invalid JSON file.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // CSV Export / Import
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        const pubMap = Object.fromEntries(state.publishers.map(p => [p.id, p.name]));
+        const lines = ['PublisherName,Month,Participated,AuxPioneer,RegPioneer,Hours,BibleStudies,Remarks'];
+        state.reports.forEach(r => {
+          const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+          lines.push([esc(pubMap[r.publisherId] || ''), esc(r.month), r.participated, r.auxPioneer, r.regPioneer, r.hours || 0, r.studies || 0, esc(r.remarks || '')].join(','));
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `JW_Service_Reports_${getCurrentMonthKey()}.csv`;
+        a.click();
+      });
+      document.getElementById('import-csv-input').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const rows = reader.result.split(/\r?\n/).slice(1).filter(Boolean);
+          rows.forEach(line => {
+            const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+            if (cols.length < 7) return;
+            const [name, month, participated, auxPioneer, regPioneer, hours, studies, remarks = ''] = cols;
+            if (!name || !month) return;
+            let pub = state.publishers.find(p => p.name.toLowerCase() === name.toLowerCase());
+            if (!pub) {
+              pub = { id: uid(), name, phone: '', createdAt: Date.now() };
+              state.publishers.push(pub);
+            }
+            if (!state.reports.some(r => r.publisherId === pub.id && r.month === month)) {
+              state.reports.push({
+                id: uid(), publisherId: pub.id, month,
+                participated: participated === 'NO' ? 'NO' : 'YES',
+                auxPioneer: auxPioneer === 'YES' ? 'YES' : 'NO',
+                regPioneer: regPioneer === 'YES' ? 'YES' : 'NO',
+                hours: Number(hours) || 0,
+                studies: Number(studies) || 0,
+                remarks, updatedAt: Date.now()
+              });
+            }
+          });
+          saveState();
+          renderAll();
+          showToast(t('report_saved_msg'));
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Security & PIN
+      document.getElementById('set-pin-btn').addEventListener('click', () => {
+        document.getElementById('set-pin-step-1').classList.remove('hidden');
+        document.getElementById('set-pin-step-2').classList.add('hidden');
+        document.getElementById('new-pin-input').value = '';
+        document.getElementById('confirm-pin-input').value = '';
+        document.getElementById('set-pin-error').textContent = '';
+        document.getElementById('set-pin-modal').classList.remove('hidden');
+        document.getElementById('set-pin-modal').classList.add('flex');
+      });
+      document.getElementById('cancel-set-pin-btn').addEventListener('click', () => {
+        document.getElementById('set-pin-modal').classList.add('hidden');
+        document.getElementById('set-pin-modal').classList.remove('flex');
+      });
+      document.getElementById('save-new-pin-btn').addEventListener('click', () => {
+        const p1 = document.getElementById('new-pin-input').value.trim();
+        const p2 = document.getElementById('confirm-pin-input').value.trim();
+        if (!/^\d{4}$/.test(p1) || p1 !== p2) {
+          document.getElementById('set-pin-error').textContent = t('pin_invalid_err');
+          return;
+        }
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        const formatted = code.slice(0, 4) + '-' + code.slice(4);
+        state.security.pinHash = simpleHash(p1);
+        state.security.recoveryHash = simpleHash(formatted.replace('-', '').toUpperCase());
+        saveState();
+        document.getElementById('generated-recovery-code').textContent = formatted;
+        document.getElementById('set-pin-step-1').classList.add('hidden');
+        document.getElementById('set-pin-step-2').classList.remove('hidden');
+        renderSettings();
+      });
+      document.getElementById('copy-recovery-btn').addEventListener('click', () => {
+        copyTextFallback(document.getElementById('generated-recovery-code').textContent);
+        showToast(t('copied_msg'));
+      });
+      document.getElementById('done-set-pin-btn').addEventListener('click', () => {
+        document.getElementById('set-pin-modal').classList.add('hidden');
+        document.getElementById('set-pin-modal').classList.remove('flex');
+      });
+      document.getElementById('remove-pin-btn').addEventListener('click', () => {
+        if (!confirm(t('confirm_delete_msg'))) return;
+        state.security.pinHash = null;
+        state.security.recoveryHash = null;
+        saveState();
+        renderSettings();
+        showToast(t('pin_removed_msg'));
+      });
+
+      // Lock screen
+      document.getElementById('unlock-btn').addEventListener('click', () => {
+        const val = document.getElementById('lock-pin-input').value.trim();
+        if (simpleHash(val) === state.security.pinHash) {
+          document.getElementById('pin-lock-screen').classList.add('hidden');
+          document.getElementById('pin-lock-screen').classList.remove('flex');
+          document.getElementById('lock-error-msg').textContent = '';
+          document.getElementById('lock-pin-input').value = '';
+        } else {
+          document.getElementById('lock-error-msg').textContent = t('wrong_pin_err');
+        }
+      });
+      document.getElementById('forgot-pin-link').addEventListener('click', () => {
+        document.getElementById('pin-entry-view').classList.add('hidden');
+        document.getElementById('recovery-entry-view').classList.remove('hidden');
+      });
+      document.getElementById('back-to-pin-link').addEventListener('click', () => {
+        document.getElementById('recovery-entry-view').classList.add('hidden');
+        document.getElementById('pin-entry-view').classList.remove('hidden');
+      });
+      document.getElementById('verify-recovery-btn').addEventListener('click', () => {
+        const code = document.getElementById('recovery-code-input').value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+        if (simpleHash(code) === state.security.recoveryHash) {
+          state.security.pinHash = null;
+          state.security.recoveryHash = null;
+          saveState();
+          document.getElementById('pin-lock-screen').classList.add('hidden');
+          document.getElementById('pin-lock-screen').classList.remove('flex');
+          renderSettings();
+          showToast(t('pin_removed_msg'));
+        } else {
+          document.getElementById('recovery-error-msg').textContent = t('wrong_recovery_err');
+        }
+      });
+    }
+
+    /* =====================================================================
+       INIT
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      applyLanguage();
+      switchView('dashboard');
+
+      // Show PIN lock screen if enabled
+      if (state.security.pinHash) {
+        document.getElementById('pin-lock-screen').classList.remove('hidden');
+        document.getElementById('pin-lock-screen').classList.add('flex');
+      }
+
+      // Show first-time reminder once
+      if (!state.firstTimeSeen) {
+        document.getElementById('first-time-modal').classList.remove('hidden');
+        document.getElementById('first-time-modal').classList.add('flex');
+      }
+    });
+  </script>
+</body>
+</html>
